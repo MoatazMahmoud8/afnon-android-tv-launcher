@@ -56,14 +56,14 @@ public class MainActivity extends Screen {
     private static final int LABEL_ABOVE_FAV = 468, LABEL_ABOVE_MORE = 712;
 
     private static final int ARCH = 0, WIFI = 1, SETTINGS = 2, F0 = 3, M0 = 7, ALL = 12, RADIO = 13, NIGHT = 14, INPUTS = 15,
-        NODES = 16;
+        STARS = 16, NODES = 17;
 
     private final View[] nodes = new View[NODES];
     private final TextView[] cellTag = new TextView[6], cellName = new TextView[6], cellTime = new TextView[6];
     private final View[] cell = new View[6];
     private final String[] nodeLabel = new String[NODES];
 
-    private TextView clock, gdate, hdate, wifiName;
+    private TextView clock, gdate, hdate, wifiName, weather;
     private LinearLayout hints;
     private PrayerDay day;
     private long lastMinute = -1;
@@ -210,6 +210,11 @@ public class MainActivity extends Screen {
     @Override
     void build() {
         newRoot();
+        // Prayer-time colours: the period's wash behind everything (Settings → Display).
+        if (Prefs.grading(this)) {
+            root.addView(Grade.view(this, new PrayerDay(this, now()), now()),
+                new FrameLayout.LayoutParams(-1, -1));
+        }
         card = null;   // a reminder card went with the old root
         radioCard = null;
         // The package manager is slow on this TV; a palette switch keeps the apps (and icons) it already has.
@@ -226,6 +231,7 @@ public class MainActivity extends Screen {
         buildArch(488, 26, 12, Tokens.GOLD_200, 8);
 
         nodes[ARCH] = archButton();
+        nodes[STARS] = starsButton();
 
         // Courtyard: clock and dates, then Radio, Wi-Fi, Inputs, night mode and Settings at the end side.
         LinearLayout when = new LinearLayout(this);
@@ -237,11 +243,14 @@ public class MainActivity extends Screen {
         // Under the clock the Hijri date (with the city) first, then the Gregorian, smaller and in mist.
         hdate = text(ui400, 26, Tokens.PLASTER_100);
         gdate = text(ui400, 24, Tokens.MIST_400);
+        weather = text(ui400, 24, Tokens.GOLD_200);
         when.addView(clock);
         when.addView(hdate);
         when.addView(gdate);
+        when.addView(weather);
         ((LinearLayout.LayoutParams) hdate.getLayoutParams()).topMargin = Ui.ipx(6);
         ((LinearLayout.LayoutParams) gdate.getLayoutParams()).topMargin = Ui.ipx(6);
+        ((LinearLayout.LayoutParams) weather.getLayoutParams()).topMargin = Ui.ipx(6);
         lineHeight(clock, 1f);
         when.setClipChildren(false);
         place(when, Tokens.COURT_X, 56, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -344,6 +353,32 @@ public class MainActivity extends Screen {
         b.setOnClickListener(v -> startActivity(new Intent(this, PrayerDayActivity.class)));
         nodeLabel[ARCH] = t.today();
         placeTile(b, 176, 904, 440, 72);
+        return b;
+    }
+
+    /** The prayer stars pill beside the arch button: the children's star chart (KidsStarsActivity). */
+    private View starsButton() {
+        FocusTile b = new FocusTile(this, 36);
+        b.setRest(Tokens.LAPIS_800, Tokens.LINE_SOFT, 2);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER);
+        TextView star = text(ui400, 30, Tokens.GOLD_400);
+        star.setText("★");
+        TextView label = text(ui400, 26, Tokens.PLASTER_100);
+        label.setText(t.starsRow());
+        row.addView(star, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.setMarginStart(Ui.ipx(12));
+        row.addView(label, lp);
+        b.addView(row, new FrameLayout.LayoutParams(-1, -1));
+        b.setLook(f -> {
+            int c = f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100;
+            label.setTextColor(c);
+            star.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.GOLD_400);
+        });
+        b.setOnClickListener(v -> startActivity(new Intent(this, KidsStarsActivity.class)));
+        nodeLabel[STARS] = t.starsRow();
+        placeTile(b, 648, 900, 300, 64);
         return b;
     }
 
@@ -524,6 +559,11 @@ public class MainActivity extends Screen {
         clock.setText(displayTime(now, 0.4f));
         gdate.setText(gregorian(now));
         hdate.setText(hijri(day) + t.sep() + t.city());
+        // The weather strip: the cached Open-Meteo reading, refreshed in the background (Weather).
+        Weather.refresh(this);
+        boolean showWeather = Prefs.weather(this) && Weather.has(this);
+        weather.setVisibility(showWeather ? View.VISIBLE : View.GONE);
+        if (showWeather) weather.setText(t.d(t.weatherLine(Weather.temp(this), Weather.rain(this))));
 
         String[] names = t.prayerNames();
         if (day.friday) names[PrayerDay.DHUHR] = t.jumuah();
@@ -1135,7 +1175,8 @@ public class MainActivity extends Screen {
         boolean up = key == KeyEvent.KEYCODE_DPAD_UP, down = key == KeyEvent.KEYCODE_DPAD_DOWN;
         int to = -1;
         switch (from) {
-            case ARCH: to = right ? F0 : up ? RADIO : -1; break;
+            case ARCH: to = right ? F0 : up ? RADIO : down ? STARS : -1; break;
+            case STARS: to = left ? ARCH : up ? M0 : -1; break;
             case RADIO: to = left ? ARCH : right ? WIFI : down ? F0 + 1 : -1; break;
             case WIFI: to = left ? RADIO : right ? (nodes[INPUTS] != null ? INPUTS : NIGHT) : down ? F0 + 2 : -1; break;
             case INPUTS: to = left ? WIFI : right ? NIGHT : down ? F0 + 3 : -1; break;
@@ -1153,6 +1194,7 @@ public class MainActivity extends Screen {
                     if (left) to = i == 0 ? ARCH : from - 1;
                     else if (right) to = from == ALL ? -1 : from + 1;
                     else if (up) to = lastFav;
+                    else if (down) to = i <= 1 ? STARS : -1;
                 }
         }
         if (to >= 0 && nodes[to] != null) nodes[to].requestFocus();

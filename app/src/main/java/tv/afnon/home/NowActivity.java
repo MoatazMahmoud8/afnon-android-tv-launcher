@@ -30,6 +30,27 @@ public class NowActivity extends Screen {
     private Date time;
     private FocusTile playButton, dismissButton;
     private TextView playLabel;
+    /** After the adhan: the iqama countdown, then the adhkar (Settings → Reminders → Iqama). */
+    private LinearLayout col;
+    private TextView phaseText, adhkarTitle, adhkarText, adhkarEn;
+    private static final int PHASE_NONE = 0, PHASE_IQAMA = 1, PHASE_ADHKAR = 2;
+    private int phase = PHASE_NONE;
+    private long phaseEnd, adhkarStart;
+    private int adhkarShown = -1;
+
+    /** The after-prayer adhkar, as commonly transmitted: Arabic, then English. One page every 30 seconds. */
+    private static final String[][] ADHKAR = {
+        {"أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ",
+         "I seek Allah's forgiveness — three times."},
+        {"اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+         "O Allah, You are Peace and from You comes all peace. Blessed are You, O Owner of majesty and honour."},
+        {"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+         "Allah — there is no deity except Him, the Ever-Living, the Sustainer of existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great. (Ayat al-Kursi, 2:255)"},
+        {"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+         "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He is over all things capable. O Allah, none can withhold what You give, none can give what You withhold, and the fortune of the fortunate avails nothing against You."},
+        {"سُبْحَانَ اللَّهِ (٣٣)، وَالْحَمْدُ لِلَّهِ (٣٣)، وَاللَّهُ أَكْبَرُ (٣٣)",
+         "Glory be to Allah (33 times), praise be to Allah (33 times), Allah is the Greatest (33 times)."},
+    };
     private MediaPlayer player;
     private AudioFocusRequest focus;
     /** The volume to put back when the adhan ends, or -1 if the TV wasn't muted and nothing was changed. */
@@ -51,7 +72,7 @@ public class NowActivity extends Screen {
         frame.setState(ArchView.APPROACHING);
         place(frame, 600, 110, 720, 900);
 
-        LinearLayout col = new LinearLayout(this);
+        col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         col.setClipChildren(false);
@@ -82,9 +103,10 @@ public class NowActivity extends Screen {
         playButton.setOnClickListener(v -> {
             if (player != null) stopAdhan();
             else startAdhan();
-            // "When the adhan ends": stopped by hand it ends now, so the silent close takes over; played again,
-            // its end closes the screen.
-            if (Prefs.callCloseMinutes(this) == 0) scheduleClose();
+            // Stopped by hand, the adhan has ended: the iqama countdown takes over when it is on; otherwise
+            // "when the adhan ends" — the silent close, or the played-again adhan's own end.
+            if (player == null && phase == PHASE_NONE && Prefs.iqamaMinutes(this) > 0) startIqama();
+            else if (Prefs.callCloseMinutes(this) == 0) scheduleClose();
         });
         dismissButton = pill(0, 2);
         ((TextView) dismissButton.getChildAt(0)).setText(t.dismiss());
@@ -104,6 +126,30 @@ public class NowActivity extends Screen {
         col.addView(hint, hlp);
 
         place(col, 640, 230, 640, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        // The iqama countdown under the column, and the adhkar pages over the whole screen; all hidden until
+        // the adhan ends. The dismiss button stays: Back or Dismiss leaves at any point.
+        phaseText = caps(text(ui500, 34, Tokens.GOLD_400));
+        phaseText.setGravity(Gravity.CENTER_HORIZONTAL);
+        phaseText.setVisibility(View.GONE);
+        place(phaseText, 560, 908, 800, ViewGroup.LayoutParams.WRAP_CONTENT);
+        adhkarTitle = caps(text(ui500, 30, Tokens.GOLD_400));
+        adhkarTitle.setGravity(Gravity.CENTER_HORIZONTAL);
+        adhkarTitle.setText(t.adhkarTitle());
+        adhkarTitle.setVisibility(View.GONE);
+        place(adhkarTitle, 560, 190, 800, ViewGroup.LayoutParams.WRAP_CONTENT);
+        adhkarText = text(sacred, 46, Tokens.PLASTER_100);
+        adhkarText.setGravity(Gravity.CENTER_HORIZONTAL);
+        adhkarText.setTextDirection(View.TEXT_DIRECTION_RTL);
+        lineHeight(adhkarText, 1.6f);
+        adhkarText.setVisibility(View.GONE);
+        place(adhkarText, 260, 300, 1400, ViewGroup.LayoutParams.WRAP_CONTENT);
+        adhkarEn = text(ui400, 27, Tokens.MIST_400);
+        adhkarEn.setGravity(Gravity.CENTER_HORIZONTAL);
+        lineHeight(adhkarEn, 1.4f);
+        adhkarEn.setVisibility(View.GONE);
+        place(adhkarEn, 360, 720, 1200, ViewGroup.LayoutParams.WRAP_CONTENT);
+
         setContentView(root);
         updatePlayLabel();
         playButton.requestFocus();
@@ -145,7 +191,58 @@ public class NowActivity extends Screen {
 
     @Override
     void onTick() {
-        // Nothing counts down here; the auto-close is its own timer.
+        // The iqama countdown and the adhkar pages; without them nothing counts down here (the auto-close
+        // is its own timer).
+        if (phase == PHASE_IQAMA) {
+            long left = phaseEnd - System.currentTimeMillis();
+            if (left <= 0) {
+                startAdhkar();
+                return;
+            }
+            long secs = (left + 999) / 1000;
+            phaseText.setText(t.d(t.iqamaIn() + " " + String.format(java.util.Locale.ROOT, "%d:%02d", secs / 60, secs % 60)));
+        } else if (phase == PHASE_ADHKAR) {
+            int idx = (int) ((System.currentTimeMillis() - adhkarStart) / 30_000);
+            if (idx >= ADHKAR.length) {
+                finish();
+                return;
+            }
+            if (idx != adhkarShown) {
+                adhkarShown = idx;
+                adhkarText.setText(ADHKAR[idx][0]);
+                adhkarEn.setText(ADHKAR[idx][1]);
+            }
+        }
+    }
+
+    /** The adhan ended (or was stopped): the iqama countdown when it is on, else the screen's usual close. */
+    private void afterAdhan() {
+        if (phase == PHASE_NONE && Prefs.iqamaMinutes(this) > 0) {
+            startIqama();
+            return;
+        }
+        if (Prefs.callCloseMinutes(this) == 0) finish();
+    }
+
+    private void startIqama() {
+        phase = PHASE_IQAMA;
+        tick.removeCallbacks(autoClose);
+        phaseEnd = time.getTime() + Prefs.iqamaMinutes(this) * 60_000L;
+        playButton.setVisibility(View.GONE);
+        phaseText.setVisibility(View.VISIBLE);
+        onTick();
+    }
+
+    private void startAdhkar() {
+        phase = PHASE_ADHKAR;
+        adhkarStart = System.currentTimeMillis();
+        adhkarShown = -1;
+        col.setVisibility(View.GONE);
+        phaseText.setVisibility(View.GONE);
+        adhkarTitle.setVisibility(View.VISIBLE);
+        adhkarText.setVisibility(View.VISIBLE);
+        adhkarEn.setVisibility(View.VISIBLE);
+        onTick();
     }
 
     // ---------------------------------------------------------------- adhan
@@ -164,7 +261,7 @@ public class NowActivity extends Screen {
         player = Adhans.play(this, Prefs.voice(this, prayer == PrayerDay.FAJR));
         if (player != null) player.setOnCompletionListener(mp -> {
             stopAdhan();
-            if (Prefs.callCloseMinutes(this) == 0) finish();
+            afterAdhan();
         });
         updatePlayLabel();
     }

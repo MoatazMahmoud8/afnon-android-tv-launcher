@@ -1,10 +1,13 @@
 package tv.afnon.home;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Typeface;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.service.dreams.DreamService;
@@ -12,10 +15,15 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -47,6 +55,14 @@ public class AfnonDream extends DreamService {
     private TextView radioText;
     private long dreamStart;
     private boolean dark;
+    /** Family photos mode (Settings → Display → Screensaver): the AfnonPhotos folder, the strip below. */
+    private boolean photosMode;
+    private ImageView photo;
+    private LinearLayout strip;
+    private TextView stripNext, stripLeft;
+    private List<File> photos = new ArrayList<>();
+    private int photoIndex;
+    private long lastPhoto;
 
     private final Runnable everySecond = new Runnable() {
         @Override
@@ -119,6 +135,38 @@ public class AfnonDream extends DreamService {
         group.addView(col, clp);
         group.setClipChildren(false);
         root.setClipChildren(false);
+
+        // Family photos: the setting is on and the folder has photos in it. Anything else — no folder, no
+        // photos, no permission to read them — keeps the prayer view below, untouched.
+        photos = photoFiles();
+        photosMode = Prefs.dreamPhotos(this) && !photos.isEmpty();
+        if (photosMode) {
+            photo = new ImageView(this);
+            photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            root.addView(photo, new FrameLayout.LayoutParams(-1, -1));
+            strip = new LinearLayout(this);
+            strip.setGravity(Gravity.CENTER_VERTICAL);
+            strip.setBackgroundColor(0xB3000000);
+            strip.setPadding(Ui.ipx(28), Ui.ipx(14), Ui.ipx(28), Ui.ipx(14));
+            stripNext = text(ui, 28, gold);
+            stripLeft = text(ui, 24, dim);
+            strip.addView(stripNext, new LinearLayout.LayoutParams(-2, -2));
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
+            slp.setMarginStart(Ui.ipx(18));
+            strip.addView(stripLeft, slp);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+            root.addView(strip, lp);
+            setContentView(root);
+            showPhoto(0);
+            lastPhoto = System.currentTimeMillis();
+            return;
+        }
+
+        // Prayer-time colours wash the top of the black ground, as on Home.
+        if (Prefs.grading(this)) {
+            root.addView(Grade.view(this, new PrayerDay(this, new Date()), new Date()),
+                new FrameLayout.LayoutParams(-1, -1));
+        }
         // Pinned to the physical top-left, so the drift's translation means the same in Arabic and English.
         root.addView(group, new FrameLayout.LayoutParams(Ui.ipx(W), Ui.ipx(H), Gravity.TOP | Gravity.LEFT));
         setContentView(root);
@@ -162,6 +210,10 @@ public class AfnonDream extends DreamService {
             wakeUp();
             return;
         }
+        if (photosMode) {
+            renderPhotos(now);
+            return;
+        }
         long minute = now.getTime() / 60000;
         if (day == null || Screen.secondsUntil(day.nextTime, now) == 0 || minute != lastMinute) {
             lastMinute = minute;
@@ -177,6 +229,62 @@ public class AfnonDream extends DreamService {
         long secs = Screen.secondsUntil(day.nextTime, now);
         left.setText(t.inMinutes((secs + 59) / 60, Screen.duration(secs, false)));
         renderRadio(now.getTime());
+    }
+
+    /** The photos turn every 30 seconds; the strip always shows the next prayer and what is left to it. */
+    private void renderPhotos(Date now) {
+        long minute = now.getTime() / 60000;
+        if (day == null || Screen.secondsUntil(day.nextTime, now) == 0 || minute != lastMinute) {
+            lastMinute = minute;
+            boolean arrived = day != null && Screen.secondsUntil(day.nextTime, now) == 0;
+            day = new PrayerDay(this, arrived ? new Date(now.getTime() + 1000) : now);
+            String[] names = t.prayerNames();
+            if (day.friday) names[PrayerDay.DHUHR] = t.jumuah();
+            stripNext.setText(names[day.nextIndex] + " " + Screen.clock(t, day.nextTime, Prefs.clock24(this), 1f));
+            // Burn-in care: the strip rests a little higher every other minute.
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) strip.getLayoutParams();
+            lp.bottomMargin = minute % 2 == 0 ? 0 : Ui.ipx(24);
+            strip.setLayoutParams(lp);
+        }
+        long secs = Screen.secondsUntil(day.nextTime, now);
+        stripLeft.setText(t.inMinutes((secs + 59) / 60, Screen.duration(secs, false)));
+        if (now.getTime() - lastPhoto >= 30_000) {
+            lastPhoto = now.getTime();
+            showPhoto(photoIndex + 1);
+        }
+    }
+
+    /** The photos folder's pictures (jpg/png), in name order; empty when there are none or they can't be read. */
+    private List<File> photoFiles() {
+        List<File> out = new ArrayList<>();
+        // The AfnanPhotos folder on the TV's storage; the app's own spelling is accepted too.
+        for (String name : new String[] {"AfnanPhotos", "AfnonPhotos"}) {
+            File dir = new File(Environment.getExternalStorageDirectory(), name);
+            File[] files = dir.listFiles();
+            if (files == null) continue;
+            Arrays.sort(files);
+            for (File f : files) {
+                String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+                if (f.isFile() && (n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png"))) out.add(f);
+            }
+            if (!out.isEmpty()) break;
+        }
+        return out;
+    }
+
+    /** Shows one photo, decoded at the screen's width so a camera photo never loads at full size. */
+    private void showPhoto(int index) {
+        if (photos.isEmpty() || photo == null) return;
+        photoIndex = ((index % photos.size()) + photos.size()) % photos.size();
+        File f = photos.get(photoIndex);
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        int w = bounds.outWidth;
+        o.inSampleSize = w > 1920 ? Integer.highestOneBit(w / 1920) : 1;
+        Bitmap bmp = BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+        if (bmp != null) photo.setImageBitmap(bmp);
     }
 
     /** On air: a quiet line with the bars; after the chosen minutes the screen goes dark and the radio plays on. */

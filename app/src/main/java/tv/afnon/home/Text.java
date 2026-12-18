@@ -529,7 +529,7 @@ final class Text {
     String adhkarTitle() { return ar ? "أذكار بعد الصلاة" : "After-prayer adhkar"; }
 
     String dreamRow() { return ar ? "شاشة التوقف" : "Screensaver"; }
-    String dreamHelp() { return ar ? "صور العائلة من مجلد AfnonPhotos على التلفاز، وشريط الصلاة أسفلها دائمًا" : "Family photos from the AfnonPhotos folder on the TV, the prayer strip always below"; }
+    String dreamHelp() { return ar ? "صور العائلة من مجلد AfnanPhotos على التلفاز، وشريط الصلاة أسفلها دائمًا" : "Family photos from the AfnanPhotos folder on the TV, the prayer strip always below"; }
     /** In the order of the row's values: false (prayer), true (photos). */
     String[] dreamChoices() {
         return ar ? new String[] {"الصلاة", "صور العائلة"} : new String[] {"Prayer", "Family photos"};

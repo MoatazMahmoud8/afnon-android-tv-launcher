@@ -382,6 +382,18 @@ public class SettingsActivity extends Screen {
                     }
                     void select(int i) { Prefs.setCallCloseMinutes(c, minutes[i]); }
                 },
+                new Row(SEG) {
+                    final int[] minutes = {0, 5, 10, 15, 20};
+                    String label() { return t.iqamaRow(); }
+                    String help() { return t.iqamaHelp(); }
+                    String[] segs() { return digits(t.iqamaChoices()); }
+                    int selected() {
+                        int m = Prefs.iqamaMinutes(c);
+                        for (int i = 0; i < minutes.length; i++) if (minutes[i] == m) return i;
+                        return 2;
+                    }
+                    void select(int i) { Prefs.setIqamaMinutes(c, minutes[i]); }
+                },
                 voiceRow(false),
                 voiceRow(true));
             case RADIO: return Arrays.asList(
@@ -446,6 +458,25 @@ public class SettingsActivity extends Screen {
                     boolean on() { return Prefs.night(c); }
                     // Every colour changes: rebuild this screen where it is, in the new palette.
                     void set(boolean on) { Prefs.setNight(c, on); relaunch(); }
+                },
+                new Row(TOGGLE) {
+                    String label() { return t.gradingRow(); }
+                    String help() { return t.gradingHelp(); }
+                    boolean on() { return Prefs.grading(c); }
+                    void set(boolean on) { Prefs.setGrading(c, on); }
+                },
+                new Row(TOGGLE) {
+                    String label() { return t.weatherRow(); }
+                    String help() { return t.weatherHelp(); }
+                    boolean on() { return Prefs.weather(c); }
+                    void set(boolean on) { Prefs.setWeather(c, on); }
+                },
+                new Row(SEG) {
+                    String label() { return t.dreamRow(); }
+                    String help() { return t.dreamHelp(); }
+                    String[] segs() { return t.dreamChoices(); }
+                    int selected() { return Prefs.dreamPhotos(c) ? 1 : 0; }
+                    void select(int i) { Prefs.setDreamPhotos(c, i == 1); }
                 });
             case NETWORK: return Arrays.asList(
                 new Row(VALUE) {

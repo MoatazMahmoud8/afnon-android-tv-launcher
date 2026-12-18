@@ -25,6 +25,11 @@
          never requested at runtime. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"
         tools:ignore="CoarseFineLocation" />
+    <!-- The screensaver's family photos (AfnonDream): reading the AfnanPhotos folder on the TV's storage.
+         Granted with pm grant at install, never requested at runtime; without it the prayer view stays. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
     <!-- Android 11+ package visibility, so the app tiles can resolve the apps they launch. -->
     <queries>
@@ -94,6 +99,14 @@
 
         <activity
             android:name=".PrayerDayActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|locale|layoutDirection"
+            android:screenOrientation="landscape" />
+
+        <!-- The children's prayer stars chart, from Home's star pill. -->
+        <activity
+            android:name=".KidsStarsActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|locale|layoutDirection"
