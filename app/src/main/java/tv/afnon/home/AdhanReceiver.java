@@ -15,6 +15,7 @@ public class AdhanReceiver extends BroadcastReceiver {
 
     static final String ACTION_ADHAN = "tv.afnon.home.ADHAN_ALARM";
     static final String ACTION_KAHF = "tv.afnon.home.KAHF_ALARM";
+    static final String ACTION_REMINDER = "tv.afnon.home.REMINDER_ALARM";
 
     @Override
     public void onReceive(Context c, Intent i) {
@@ -28,6 +29,10 @@ public class AdhanReceiver extends BroadcastReceiver {
         } else if (ACTION_ADHAN.equals(action)) {
             adhan(c, i);
             AdhanScheduler.scheduleAdhan(c);
+            AdhanScheduler.scheduleReminder(c);
+        } else if (ACTION_REMINDER.equals(action)) {
+            reminder(c, i);
+            AdhanScheduler.scheduleReminder(c);
         }
     }
 
@@ -39,6 +44,8 @@ public class AdhanReceiver extends BroadcastReceiver {
         // schedule made in its place rings instead. The window is the call screen's own (Reminders).
         long late = System.currentTimeMillis() - at;
         if (late < -60_000 || late > Reminders.CALL_WINDOW_MS) return;
+        // Muted once from the prayer's card after this alarm was armed: it does not call after all.
+        if (AdhanScheduler.muted(c, prayer, at)) return;
         String key = prayer + ":" + at;
         if (key.equals(Prefs.of(c).getString("called", ""))) return;
         Prefs.of(c).edit().putString("called", key).apply();
@@ -52,6 +59,36 @@ public class AdhanReceiver extends BroadcastReceiver {
             c.startActivity(open);
         } catch (RuntimeException ignored) {
             // Blocked on this firmware; the watch's own check opens the call when the screen next comes on.
+        }
+    }
+
+    /**
+     * The 15-minute reminder (build-12): it brings Home forward with the reminder on it — but only
+     * while the TV is awake. Asleep, it skips silently (its alarm is no wakeup, so a sleeping TV is
+     * never stirred for it), and a prayer muted once after the alarm was armed is skipped too.
+     */
+    private void reminder(Context c, Intent i) {
+        int prayer = i.getIntExtra("prayer", -1);
+        long at = i.getLongExtra("time", 0);
+        if (prayer < 0 || at <= 0) return;
+        if (AdhanScheduler.muted(c, prayer, at)) return;
+        // Its moment is the quarter hour before the prayer: early or (nearly) at the prayer, it is
+        // not a reminder any more — a deferred alarm let go by a waking TV lands here and is dropped.
+        long left = at - System.currentTimeMillis();
+        if (left <= 60_000 || left > AdhanScheduler.REMINDER_LEAD_MS + 120_000) return;
+        PowerManager pm = c.getSystemService(PowerManager.class);
+        if (pm == null || !pm.isInteractive()) return;
+        String key = prayer + ":" + at;
+        if (key.equals(Prefs.of(c).getString("reminded", ""))) return;
+        Prefs.of(c).edit().putString("reminded", key).apply();
+        Intent open = new Intent(c, MainActivity.class)
+            .putExtra("pre_reminder", prayer)
+            .putExtra("pre_reminder_time", at)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            c.startActivity(open);
+        } catch (RuntimeException ignored) {
+            // Blocked on this firmware; the reminder is a garnish and the call itself still rings.
         }
     }
 

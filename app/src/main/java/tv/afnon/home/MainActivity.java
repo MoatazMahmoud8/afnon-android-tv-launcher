@@ -20,6 +20,7 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.text.style.RelativeSizeSpan;
@@ -31,6 +32,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -87,6 +89,8 @@ public class MainActivity extends Screen {
         Glyphs.SUN_CLOUD, Glyphs.SUN};
     private static final int WX_HEAVY = 0, WX_RAIN = 1, WX_STORM = 2, WX_PARTLY = 3, WX_SUNNY = 4;
 
+    // Build-12 removed the Today & Qibla pill: ARCH stays a permanently empty slot so no other node
+    // id ever moves (the tiles' saved order is by id).
     private static final int ARCH = 0, WIFI = 1, SETTINGS = 2, F0 = 3, M0 = 7, ALL = 12, RADIO = 13, NIGHT = 14, INPUTS = 15,
         STARS = 16, NODES = 17;
 
@@ -99,7 +103,7 @@ public class MainActivity extends Screen {
     private LinearLayout hints;
     /** The week panel's day cards and the hourly blocks, filled by renderMinute and renderHours. */
     private final TextView[] wxName = new TextView[7], wxTemps = new TextView[7],
-        wxRain = new TextView[7], wxMm = new TextView[7];
+        wxRain = new TextView[7], wxUv = new TextView[7];
     private final View[] wxCard = new View[7];
     private final TextView[] hrHour = new TextView[12], hrBody = new TextView[12];
     private final View[] hrBlock = new View[12];
@@ -119,7 +123,28 @@ public class MainActivity extends Screen {
     private PrayerDay day;
     private long lastMinute = -1;
     private int lastFav = F0;
-    private boolean archFocused;
+    /** Build-12: the six prayer cards' mute marks (muted bell + word), by prayer index; the cards
+     * themselves are {@link #cell}. OK on a card mutes that prayer's next call once. */
+    private final View[] cellNext = new View[6];
+    private int focusedCell = -1;
+
+    /** Build-12: the dates rail's place in its full list — the selection, the window's top row, the
+     * top row actually shown, and the list itself, all kept for the session. */
+    private int railSel, railTop, railShownTop;
+    private boolean railFocused;
+    private java.util.List<Occasion> railList;
+
+    /** Build-12: the dates rail's box and its two scroll chips. */
+    private FrameLayout railBox;
+    private TextView chipUp, chipDown;
+
+    /** Build-12: the news ticker in the spare band under the content, and its rain-glyph drawable. */
+    private Ticker ticker;
+    private android.graphics.drawable.Drawable rainGlyph;
+
+    /** Build-12: the 15-minute reminder's overlay, shown over Home and dismissed by any key. */
+    private View preReminder;
+    private long preReminderShownAt;
     /** What Home was built with, so it rebuilds when All apps changes favourites or apps come and go. */
     private String builtApps = "";
     /**
@@ -160,9 +185,9 @@ public class MainActivity extends Screen {
         super.onNewIntent(intent);
         boolean changed = loadSettings(intent);
         if (changed) build();
-        // Home key from anywhere: back to Home with focus on the arch (FocusMap: Home key). Posted, because the
-        // window puts back its previously focused view when it regains focus after onNewIntent.
-        root.post(() -> nodes[ARCH].requestFocus());
+        // Home key from anywhere: back to Home with focus on Prayer stars (FocusMap: Home key). Posted,
+        // because the window puts back its previously focused view when it regains focus after onNewIntent.
+        root.post(() -> nodes[STARS].requestFocus());
         runTest(intent);
     }
 
@@ -174,6 +199,14 @@ public class MainActivity extends Screen {
      * `--es station <id>` (ids in Radio.STATIONS) picks a radio station as Settings does, before any test runs.
      */
     private void runTest(Intent i) {
+        // The 15-minute reminder arriving (AdhanReceiver brings Home forward with it): show the overlay.
+        if (i != null && i.getIntExtra("pre_reminder", -1) >= 0) {
+            int prayer = i.getIntExtra("pre_reminder", -1);
+            long at = i.getLongExtra("pre_reminder_time", 0);
+            i.removeExtra("pre_reminder");
+            root.post(() -> showPreReminder(prayer, at));
+            return;
+        }
         // Source on a TV without its own inputs screen (RemoteKeys): Afnon's panel. After onNewIntent's focus post.
         if (i != null && i.getBooleanExtra(Inputs.EXTRA_PANEL, false)) {
             i.removeExtra(Inputs.EXTRA_PANEL);
@@ -191,6 +224,8 @@ public class MainActivity extends Screen {
             showReminder();
             if (Prefs.remindVoice(this)) Announce.before(this, day.nextIndex, day.friday);
         });
+        else if ("prereminder".equals(kind)) root.post(() -> showPreReminder(PrayerDay.MAGHRIB,
+            System.currentTimeMillis() + AdhanScheduler.REMINDER_LEAD_MS));
         else if ("friday".equals(kind) || "ramadan".equals(kind) || "now".equals(kind)) shiftTo(kind);
         else if ("radio".equals(kind)) Radio.toggle(this);
         else if ("inputs".equals(kind)) root.post(() -> { if (nodes[INPUTS] != null) nodes[INPUTS].performClick(); });
@@ -252,6 +287,8 @@ public class MainActivity extends Screen {
 
     @Override
     void onTick() {
+        // The 15-minute reminder (build-12) clears itself after about 25 seconds on screen.
+        if (preReminder != null && System.currentTimeMillis() - preReminderShownAt > 25_000) dismissPreReminder();
         render(false);
         // The prayer the card was about has arrived (the call takes over) or the card outlived its prayer.
         if (card != null && day != null && !day.nextTime.equals(cardFor)) dismissReminder();
@@ -272,6 +309,9 @@ public class MainActivity extends Screen {
         }
         card = null;   // a reminder card went with the old root
         radioCard = null;
+        preReminder = null;   // build-12: the 15-minute reminder's overlay went with it too
+        focusedCell = -1;
+        railFocused = false;
         // The package manager is slow on this TV; a palette switch keeps the apps (and icons) it already has.
         if (!sameApps || favApps == null) {
             favApps = Apps.slots(this, t);
@@ -331,8 +371,9 @@ public class MainActivity extends Screen {
         nodes[NIGHT] = nightButton();
         nodes[SETTINGS] = settingsButton();
 
-        // The prayer cards: information only, never focusable. Each prayer has its own colour (renderMinute
-        // paints them); the next prayer carries the gold ring. Their three lines are budgeted at 1.1 line
+        // The prayer cards (build-12: focusable — OK on one mutes that prayer's next call once, and the
+        // muted mark stands at the tag row's end). Each prayer has its own colour (paintCell paints
+        // them); the next prayer carries the gold ring. Their three lines are budgeted at 1.1 line
         // boxes inside the 118 height: 20 (tag) + 30 (name) + 42 (time) + 24 of padding = 116.
         float cw = (CW - 5 * 12) / 6f;
         for (int i = 0; i < 6; i++) {
@@ -340,13 +381,33 @@ public class MainActivity extends Screen {
             v.setOrientation(LinearLayout.VERTICAL);
             v.setPadding(Ui.ipx(18), Ui.ipx(12), Ui.ipx(18), Ui.ipx(12));
             cellTag[i] = text(ui400, 18, Tokens.PLASTER_100);
+            // The one-shot mute's mark: a slashed bell and the word, gold at the tag row's end side.
+            LinearLayout muteTag = new LinearLayout(this);
+            muteTag.setOrientation(LinearLayout.HORIZONTAL);
+            muteTag.setGravity(Gravity.CENTER_VERTICAL);
+            Icon muteBell = new Icon(this, Icon.BELL_MUTED, 1.6f);
+            muteBell.setColor(Tokens.GOLD_400);
+            muteTag.addView(muteBell, new LinearLayout.LayoutParams(Ui.ipx(22), Ui.ipx(22)));
+            TextView muteWord = text(ui500, 16, Tokens.GOLD_200);
+            muteWord.setText(t.mutedTag());
+            muteWord.setSingleLine(true);
+            LinearLayout.LayoutParams mwp = new LinearLayout.LayoutParams(-2, -2);
+            mwp.setMarginStart(Ui.ipx(6));
+            muteTag.addView(muteWord, mwp);
+            muteTag.setVisibility(View.GONE);
+            cellNext[i] = muteTag;
             cellName[i] = text(ui400, 27, Tokens.PLASTER_100);
             cellTime[i] = text(ui400, 38, Tokens.PLASTER_100);
             cellTime[i].setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
             cellTime[i].setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             cellTime[i].setFontFeatureSettings("tnum");
             cellTime[i].setSingleLine(true);
-            v.addView(cellTag[i], new LinearLayout.LayoutParams(-1, 0, 1));
+            LinearLayout tagRow = new LinearLayout(this);
+            tagRow.setOrientation(LinearLayout.HORIZONTAL);
+            tagRow.setGravity(Gravity.CENTER_VERTICAL);
+            tagRow.addView(cellTag[i], new LinearLayout.LayoutParams(0, -2, 1));
+            tagRow.addView(muteTag, new LinearLayout.LayoutParams(-2, -2));
+            v.addView(tagRow, new LinearLayout.LayoutParams(-1, 0, 1));
             v.addView(cellName[i], new LinearLayout.LayoutParams(-1, -2));
             v.addView(cellTime[i], new LinearLayout.LayoutParams(-1, -2));
             lineHeight(cellTag[i], 1.1f);
@@ -354,11 +415,30 @@ public class MainActivity extends Screen {
             lineHeight(cellTime[i], 1.1f);
             v.setClipChildren(false);
             cell[i] = v;
+            final int cellIndex = i;
+            v.setFocusable(true);
+            v.setOnClickListener(x -> toggleMute(cellIndex));
+            v.setOnFocusChangeListener((x, has) -> {
+                focusedCell = has ? cellIndex : (focusedCell == cellIndex ? -1 : focusedCell);
+                x.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f)
+                    .setDuration(Tokens.DUR_FOCUS_MS).setInterpolator(Ui.EASE).start();
+                paintCell(cellIndex, now());
+                if (has) {
+                    String[] names = t.prayerNames();
+                    if (day != null && day.friday) names[PrayerDay.DHUHR] = t.jumuah();
+                    List<String> h = new ArrayList<>();
+                    h.add(t.hintOk(cellIndex == PrayerDay.SUNRISE ? names[cellIndex]
+                        : t.muteHint(names[cellIndex],
+                            AdhanScheduler.muted(this, cellIndex, muteTarget(cellIndex)))));
+                    setHints(hints, h);
+                }
+            });
             place(v, MX + i * (cw + 12), 236, cw, 118);
         }
 
-        // The next-prayer line — the countdown the arch used to carry — with the Today & Qibla and Prayer
-        // stars pills at its end. The line's box is 44 for 26px text on purpose: build-8 gave it 32, less
+        // The next-prayer line, with the Prayer stars pill at its end (build-12 removed the Today &
+        // Qibla pill: it only opened a page the cards already tell). The line's box is 44 for 26px
+        // text on purpose: build-8 gave it 32, less
         // than the font's own line box, and the tail of the "j" in "Fajr" was cut at the box's edge, so the
         // line read "Fair" while the card beside it spelled the name right.
         nextText = text(ui500, 26, Tokens.PLASTER_100);
@@ -366,7 +446,6 @@ public class MainActivity extends Screen {
         nextText.setSingleLine(true);
         nextText.setGravity(Gravity.CENTER_VERTICAL);
         place(nextText, MX, 372, 832, 44);
-        nodes[ARCH] = archButton();
         nodes[STARS] = starsButton();
 
         buildWeatherPanel();
@@ -402,7 +481,6 @@ public class MainActivity extends Screen {
         // skipped the panel altogether, from the header rows straight to the apps.
         wxFocused = false;   // the fresh cards hold no focus yet, whatever the last build's did
         for (int n = 0; n < NODES; n++) if (nodes[n] != null) nodes[n].setId(1000 + n);
-        if (nodes[ARCH] != null) nodes[ARCH].setNextFocusDownId(2000 + wxDay);
         if (nodes[STARS] != null) nodes[STARS].setNextFocusDownId(2000 + wxDay);
         for (int j = 0; j < 4; j++) if (nodes[F0 + j] != null) nodes[F0 + j].setNextFocusUpId(2000 + WX_UP[j]);
 
@@ -410,15 +488,23 @@ public class MainActivity extends Screen {
         for (int i = 0; i < NODES; i++) {
             final int n = i;
             if (nodes[i] == null) continue;
-            nodes[i].setOnFocusChangeListener((v, has) -> { if (has) onNodeFocused(n); else if (n == ARCH) setArchFocused(false); });
+            nodes[i].setOnFocusChangeListener((v, has) -> { if (has) onNodeFocused(n); });
         }
+
+        // The news ticker (build-12) in the spare band under everything: content ends at 1026 and the
+        // MORE tiles' focus ring reaches 1034, so the bar lives at 1040..1076, clear of both the ring
+        // and the screen's edge. Nothing above it moves.
+        ticker = new Ticker(this, ui500, rtl);
+        ticker.setBackgroundColor(0xCC0A1730);
+        place(ticker, MX, 1040, CW + 16 + RAIL_W, 36);
+        ticker.setTitles(News.titles(this));
 
         setContentView(root);
         lastMinute = -1;
         render(true);
         // A rebuild in front (night mode, language) gets no onResume to fill in the network's name.
         updateWifi();
-        nodes[ARCH].requestFocus();
+        nodes[STARS].requestFocus();
     }
 
     /** The world clocks at the header's end: Cairo, Riyadh, Dubai and Perth, each name over its time. */
@@ -490,8 +576,8 @@ public class MainActivity extends Screen {
             wxName[i] = text(ui600, 22, Tokens.PLASTER_100);
             wxTemps[i] = text(numbers, 33, Tokens.PLASTER_100);
             wxRain[i] = text(ui400, 20, Tokens.PLASTER_100);
-            wxMm[i] = text(ui400, 20, Tokens.PLASTER_100);
-            for (TextView v : new TextView[] {wxName[i], wxTemps[i], wxRain[i], wxMm[i]}) {
+            wxUv[i] = text(ui400, 20, Tokens.PLASTER_100);
+            for (TextView v : new TextView[] {wxName[i], wxTemps[i], wxRain[i], wxUv[i]}) {
                 v.setGravity(Gravity.CENTER_HORIZONTAL);
                 v.setSingleLine(true);
                 card.addView(v, new LinearLayout.LayoutParams(-1, -2));
@@ -499,19 +585,18 @@ public class MainActivity extends Screen {
             lineHeight(wxName[i], 1.15f);
             lineHeight(wxTemps[i], 1.15f);
             lineHeight(wxRain[i], 1.15f);
-            lineHeight(wxMm[i], 1.15f);
+            lineHeight(wxUv[i], 1.15f);
             // The remote's road along the week and out of it: Left and Right stay in the row (the ends
             // point at themselves, so the focus rests there), Up returns to the pills over the panel,
             // Down lands on the favourite under the card. build() points the pills' Down here.
             card.setNextFocusLeftId(2000 + Math.max(0, i - 1));
             card.setNextFocusRightId(2000 + Math.min(6, i + 1));
-            card.setNextFocusUpId(1000 + (i <= 3 ? ARCH : STARS));
+            card.setNextFocusUpId(1000 + STARS);
             card.setNextFocusDownId(1000 + F0 + WX_DOWN[i]);
             card.setOnFocusChangeListener((v, has) -> {
                 if (has) {
                     wxDay = dayIndex;
                     wxFocused = true;
-                    if (nodes[ARCH] != null) nodes[ARCH].setNextFocusDownId(2000 + dayIndex);
                     if (nodes[STARS] != null) nodes[STARS].setNextFocusDownId(2000 + dayIndex);
                     v.animate().scaleX(1.05f).scaleY(1.05f).setDuration(Tokens.DUR_FOCUS_MS)
                         .setInterpolator(Ui.EASE).start();
@@ -538,9 +623,10 @@ public class MainActivity extends Screen {
         hourlyLabel = caps(text(ui400, 20, Tokens.MIST_400));
         hourlyLabel.setText(t.hourlyTitle());
         labelRow.addView(hourlyLabel);
-        rainPill = text(ui500, 21, 0xFFFFFFFF);
+        // Build-12: the rain window is a line of gold text with a rain glyph at its start, no pill
+        // behind it — it reads at a glance beside the strip's label.
+        rainPill = text(ui500, 20, Tokens.GOLD_200);
         rainPill.setSingleLine(true);
-        rainPill.setPadding(Ui.ipx(18), Ui.ipx(3), Ui.ipx(18), Ui.ipx(3));
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
         rlp.setMarginStart(Ui.ipx(20));
         labelRow.addView(rainPill, rlp);
@@ -773,10 +859,13 @@ public class MainActivity extends Screen {
      * no line is cut; a one-line name leaves its block airier, centred.
      */
     private void buildDatesRail() {
+        FrameLayout box = new FrameLayout(this);
+        railBox = box;
         LinearLayout rail = new LinearLayout(this);
         rail.setOrientation(LinearLayout.VERTICAL);
         rail.setPadding(Ui.ipx(20), Ui.ipx(14), Ui.ipx(20), Ui.ipx(14));
         rail.setBackground(panelGradient());
+        box.addView(rail, new FrameLayout.LayoutParams(-1, -1));
         TextView title = caps(text(ui600, 20, Tokens.GOLD_200));
         title.setText(t.datesTitle());
         title.setSingleLine(true);
@@ -812,30 +901,123 @@ public class MainActivity extends Screen {
             blp.topMargin = Ui.ipx(i == 0 ? 10 : 4);
             rail.addView(block, blp);
         }
-        place(rail, MX + CW + 16, 236, RAIL_W, 790);
+        // The scroll chips (build-12): a gold arrow at the rail's end-side corners while the window
+        // is scrolled — up at the top when entries hide above, down at the bottom when more wait
+        // below. Shown and hidden by paintRail; never focusable.
+        chipUp = scrollChip("\u25b2");
+        FrameLayout.LayoutParams cup = new FrameLayout.LayoutParams(Ui.ipx(36), Ui.ipx(26),
+            Gravity.TOP | Gravity.END);
+        cup.topMargin = Ui.ipx(8);
+        cup.setMarginEnd(Ui.ipx(8));
+        box.addView(chipUp, cup);
+        chipDown = scrollChip("\u25bc");
+        FrameLayout.LayoutParams cdn = new FrameLayout.LayoutParams(Ui.ipx(36), Ui.ipx(26),
+            Gravity.BOTTOM | Gravity.END);
+        cdn.bottomMargin = Ui.ipx(8);
+        cdn.setMarginEnd(Ui.ipx(8));
+        box.addView(chipDown, cdn);
+        place(box, MX + CW + 16, 236, RAIL_W, 790);
     }
 
-    /** Fills the rail from {@link #occasions}: the next nine, day and countdown together on one line. */
+    /** One of the rail's scroll chips: a small gold arrow on a dark plate, hidden until paintRail shows it. */
+    private TextView scrollChip(String arrow) {
+        TextView v = text(ui600, 16, Tokens.GOLD_400);
+        v.setText(arrow);
+        v.setGravity(Gravity.CENTER);
+        v.setSingleLine(true);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(Tokens.LAPIS_900);
+        g.setCornerRadius(Ui.px(6));
+        v.setBackground(g);
+        v.setVisibility(View.GONE);
+        v.setFocusable(false);
+        return v;
+    }
+
+    /**
+     * Fills the rail from {@link #occasions}: nine at a time, day and countdown together on one line.
+     * Build-12: the rail scrolls — while it holds the remote it shows the window around the selection
+     * ({@link #railTop}); at rest it shows the list from the top, as build-11 did. An expected
+     * (Hijri) entry's line is "<date> · in <N> days" with "(expected)" small and soft after it;
+     * in English the year gives way so the whole line fits the rail's width — measured against
+     * Alexandria Medium's own advances, the longest such line ("28 Dec 2027 in 364 days" with the
+     * small suffix) is 238 of the 248 the rail leaves, where build-11's format ran to 296 and the
+     * countdown was cut.
+     */
     private void renderDates(Date now) {
         java.util.List<Occasion> list = occasions(now);
+        railList = list;
+        if (railSel >= list.size()) railSel = Math.max(0, list.size() - 1);
+        if (railTop > railSel) railTop = railSel;
+        if (railTop < railSel - 8) railTop = railSel - 8;
+        int maxTop = Math.max(0, list.size() - 9);
+        if (railTop > maxTop) railTop = maxTop;
+        int top = railFocused ? railTop : 0;
+        railShownTop = top;
         Locale loc = t.ar ? Locale.forLanguageTag("ar-EG-u-nu-latn") : Locale.UK;
         SimpleDateFormat withDay = new SimpleDateFormat("EEE d MMM", loc);
         SimpleDateFormat withYear = new SimpleDateFormat("d MMM yyyy", loc);
         Calendar thisYear = Calendar.getInstance();
         thisYear.setTime(now);
-        for (int i = 0; i < 9; i++) {
+        for (int r = 0; r < 9; r++) {
+            int i = top + r;
             if (i >= list.size()) {
-                occBlock[i].setVisibility(View.GONE);
+                occBlock[r].setVisibility(View.GONE);
                 continue;
             }
             Occasion o = list.get(i);
-            occBlock[i].setVisibility(View.VISIBLE);
-            occName[i].setText(t.d(o.name));
-            String date = (o.when.get(Calendar.YEAR) != thisYear.get(Calendar.YEAR) ? withYear : withDay)
-                .format(o.when.getTime());
-            if (o.expected) date += t.sep() + t.expectedTag();
-            occLine[i].setText(t.d(date + t.sep() + t.countdown(o.days)));
+            occBlock[r].setVisibility(View.VISIBLE);
+            occName[r].setText(t.d(o.name));
+            if (o.expected && !t.ar) {
+                // English expected entries drop the year and the middle dot (see the note above).
+                String main = withDay.format(o.when.getTime()) + " " + t.countdown(o.days);
+                String suffix = " (" + t.expectedTag() + ")";
+                String full = t.d(main + suffix);
+                SpannableString span = new SpannableString(full);
+                int start = full.length() - suffix.length();
+                span.setSpan(new RelativeSizeSpan(0.7f), start, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                span.setSpan(new ForegroundColorSpan(Tokens.MIST_400), start, full.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                occLine[r].setText(span);
+            } else if (o.expected) {
+                String main = (o.when.get(Calendar.YEAR) != thisYear.get(Calendar.YEAR) ? withYear : withDay)
+                    .format(o.when.getTime()) + t.sep() + t.countdown(o.days);
+                String suffix = " (" + t.expectedTag() + ")";
+                String full = t.d(main + suffix);
+                SpannableString span = new SpannableString(full);
+                int start = full.length() - suffix.length();
+                span.setSpan(new RelativeSizeSpan(0.7f), start, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                span.setSpan(new ForegroundColorSpan(Tokens.MIST_400), start, full.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                occLine[r].setText(span);
+            } else {
+                String date = (o.when.get(Calendar.YEAR) != thisYear.get(Calendar.YEAR) ? withYear : withDay)
+                    .format(o.when.getTime());
+                occLine[r].setText(t.d(date + t.sep() + t.countdown(o.days)));
+            }
         }
+        paintRail();
+    }
+
+    /** The rail's selection dress and scroll chips (build-12), in the focus tiles' own language. */
+    private void paintRail() {
+        for (int r = 0; r < 9; r++) {
+            boolean sel = railFocused && railShownTop + r == railSel;
+            GradientDrawable g = new GradientDrawable();
+            g.setCornerRadius(Ui.px(14));
+            if (sel) {
+                g.setColor(Tokens.FOCUS_FILL);
+                g.setStroke(Ui.ipx(3), Tokens.FOCUS_RING_COLOR);
+            } else {
+                g.setColor(0);
+            }
+            occBlock[r].setBackground(g);
+            occName[r].setTextColor(sel ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100);
+            occLine[r].setTextColor(sel ? Tokens.FOCUS_TEXT : Tokens.GOLD_200);
+        }
+        if (chipUp != null) chipUp.setVisibility(railShownTop > 0 ? View.VISIBLE : View.GONE);
+        if (chipDown != null) chipDown.setVisibility(
+            railList != null && railShownTop + 9 < railList.size() ? View.VISIBLE : View.GONE);
     }
 
     /**
@@ -858,7 +1040,10 @@ public class MainActivity extends Screen {
             boolean rainy = hr != null && hr.prob >= Weather.RAIN_PROBABILITY;
             hrHour[i].setText(hr == null ? "" : t.d(t.hourName(hr.hour, h24)));
             hrHour[i].setTextColor(rainy ? Tokens.PLASTER_100 : Tokens.MIST_400);
-            hrBody[i].setText(hr == null ? "" : t.d(hr.temp + "\u00b0" + (hr.prob >= 0 ? " \u00b7 " + hr.prob + (t.ar ? "\u066a" : "%") : "")));
+            // Build-12: the block carries the hour and its temperature only — the chances left the
+            // blocks. Rain reads as one blue band across the wet hours, each wet hour wearing the
+            // rain glyph at its top end so the span is visible inside the strip itself.
+            hrBody[i].setText(hr == null ? "" : t.d(hr.temp + "\u00b0"));
             GradientDrawable g = new GradientDrawable();
             if (rainy) {
                 g.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
@@ -868,26 +1053,60 @@ public class MainActivity extends Screen {
             }
             g.setCornerRadius(Ui.px(14));
             if (wxDay == 0 && hr != null && hr.hour == nowHour) g.setStroke(Ui.ipx(2), Tokens.GOLD_400);
-            hrBlock[i].setBackground(g);
+            hrBlock[i].setBackground(rainy
+                ? new GlyphBg(g, Glyphs.RAIN, 0xB3FFFFFF, 0.5f, GlyphBg.END_TOP, rtl) : g);
         }
         String dayName = wxDay >= 0 && wxDay < wxDayNames.length ? wxDayNames[wxDay] : "";
         hourlyLabel.setText(wxDay == 0 || dayName == null || dayName.isEmpty()
             ? t.hourlyTitle() : t.hourlyTitle(dayName));
-        int[] window = Weather.rainWindowFor(this, wxDay);
-        if (Prefs.weather(this) && window[0] >= 0 && window[1] > window[0]) {
-            rainPill.setText(t.d(t.rainStartsStops(window[0], window[1], h24)));
-            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, rainGradient());
-            g.setCornerRadius(Ui.px(999));
-            rainPill.setBackground(g);
-            rainPill.setTextColor(0xFFFFFFFF);
+        // The day's rainy stretches, end-exclusive: a wet hour at h covers h:00 to h+1:00.
+        java.util.List<int[]> spans = new ArrayList<>();
+        if (hours != null) {
+            int from = -1, last = -1;
+            for (Weather.Hour h : hours) {
+                if (h.prob >= Weather.RAIN_PROBABILITY) {
+                    if (from < 0) from = h.hour;
+                    last = h.hour;
+                } else if (from >= 0) {
+                    spans.add(new int[] {from, last + 1});
+                    from = -1;
+                }
+            }
+            if (from >= 0) spans.add(new int[] {from, last + 1});
+        }
+        if (spans.isEmpty() && Prefs.weather(this)) {
+            int[] window = Weather.rainWindowFor(this, wxDay);
+            if (window[0] >= 0 && window[1] > window[0]) spans.add(window);
+        }
+        rainPill.setBackground(null);
+        if (!spans.isEmpty()) {
+            String line = t.rainSpan(spans.get(0)[0], spans.get(0)[1] % 24, h24);
+            if (spans.size() > 1) line += t.sep() + t.rainSpanMore(spans.get(1)[0], spans.get(1)[1] % 24, h24);
+            if (spans.size() > 2) line += " +";
+            rainPill.setText(t.d(line));
+            rainPill.setTextColor(Tokens.GOLD_200);
+            rainPill.setCompoundDrawablesRelativeWithIntrinsicBounds(rainGlyphDrawable(), null, null, null);
+            rainPill.setCompoundDrawablePadding(Ui.ipx(8));
         } else if (showWeather) {
-            rainPill.setText(t.d(wxDay == 0 ? t.noRainToday() : t.noRainDay()));
-            rainPill.setBackground(null);
+            rainPill.setText(t.d(t.noRainExpected()));
             rainPill.setTextColor(Tokens.MIST_400);
+            rainPill.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null);
         } else {
             rainPill.setText("");
-            rainPill.setBackground(null);
+            rainPill.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null);
         }
+    }
+
+    /** The rain line's glyph (build-12): Glyphs' rain mark drawn once onto a small bitmap. */
+    private android.graphics.drawable.Drawable rainGlyphDrawable() {
+        if (rainGlyph == null) {
+            android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(30, 30,
+                android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas cv = new android.graphics.Canvas(b);
+            Glyphs.draw(cv, Glyphs.RAIN, 15, 15, 26, Tokens.GOLD_200);
+            rainGlyph = new android.graphics.drawable.BitmapDrawable(getResources(), b);
+        }
+        return rainGlyph;
     }
 
     /** The next-prayer line, counted down every second: label, name, the time left, and when the adhan is. */
@@ -899,31 +1118,7 @@ public class MainActivity extends Screen {
         nextText.setText(t.d(line));
     }
 
-    private View archButton() {
-        FocusTile b = new FocusTile(this, 28);
-        b.setRest(0, Tokens.GOLD_400_60, 2);
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER);
-        Icon compass = new Icon(this, Icon.COMPASS, 1.8f);
-        TextView label = text(ui400, 26, Tokens.PLASTER_100);
-        label.setText(t.today());
-        row.addView(compass, new LinearLayout.LayoutParams(Ui.ipx(30), Ui.ipx(30)));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.setMarginStart(Ui.ipx(14));
-        row.addView(label, lp);
-        b.addView(row, new FrameLayout.LayoutParams(-1, -1));
-        b.setLook(f -> {
-            int c = f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100;
-            label.setTextColor(c);
-            compass.setColor(c);
-        });
-        b.setOnClickListener(v -> startActivity(new Intent(this, PrayerDayActivity.class)));
-        nodeLabel[ARCH] = t.today();
-        placeTile(b, 912, 366, 360, 56);
-        return b;
-    }
-
-    /** The prayer stars pill beside the arch button: the children's star chart (KidsStarsActivity). */
+    /** The prayer stars pill: the children's star chart (KidsStarsActivity). */
     private View starsButton() {
         FocusTile b = new FocusTile(this, 36);
         b.setRest(Tokens.LAPIS_800, Tokens.LINE_SOFT, 2);
@@ -1042,10 +1237,12 @@ public class MainActivity extends Screen {
         if (!icons.containsKey(pkg)) icons.put(pkg, Apps.icon(this, pkg));
         // Build-11: the tile wears the app's own colour — a gradient taken from its icon (see TileTint),
         // darkened until the plaster label keeps its contrast; an icon with no colour to give keeps the
-        // lapis pair. The icon and label sit centred in the tile, as in the approved drawing; the tile's
-        // box, padding and icon size do not move.
+        // lapis pair. Build-12: the four favourites Mo keeps take TileTint's curated pairs instead —
+        // their icons all read red, so the sampled row came out one maroon family where the approved
+        // drawing gives each app its own colour. The icon and label sit centred in the tile, as in the
+        // approved drawing; the tile's box, padding and icon size do not move.
         FocusTile b = new FocusTile(this, 22);
-        int[] pair = TileTint.pair(icons.get(pkg), Tokens.night);
+        int[] pair = TileTint.pairFor(pkg, icons.get(pkg), Tokens.night);
         if (pair != null) b.setRestGradient(pair[0], pair[1]);
         else b.setRestGradient(Tokens.LAPIS_700, Tokens.LAPIS_800);
         b.setLifted(true);
@@ -1157,9 +1354,20 @@ public class MainActivity extends Screen {
         }
         // The weather: the cached Open-Meteo reading, refreshed in the background (Weather).
         Weather.refresh(this);
+        News.refresh(this);
+        if (ticker != null) ticker.setTitles(News.titles(this));
         boolean showWeather = Prefs.weather(this) && Weather.has(this);
         weather.setVisibility(showWeather ? View.VISIBLE : View.GONE);
-        if (showWeather) weather.setText(t.d(t.weatherLine(Weather.temp(this), Weather.rain(this))));
+        if (showWeather) {
+            // Build-12: today's sun and air ride the same line — the current UV and the air's word,
+            // each only when the feed gave one.
+            String line = t.weatherLine(Weather.temp(this), Weather.rain(this));
+            int uv = Weather.uvNow(this);
+            if (uv >= 0) line += t.sep() + t.uvNow(uv);
+            int aqi = Weather.aqiNow(this);
+            if (aqi >= 0) line += t.sep() + t.airNow(aqi);
+            weather.setText(t.d(line));
+        }
         // The week panel: seven days from the same cached forecast, each card in its weather's colour,
         // today ringed in gold; dashes until the first fetch lands.
         java.util.List<Weather.Day> week = Prefs.weather(this) ? Weather.week(this) : null;
@@ -1169,7 +1377,7 @@ public class MainActivity extends Screen {
         SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         for (int i = 0; i < 7; i++) {
             Weather.Day d = week != null && i < week.size() ? week.get(i) : null;
-            String name = "\u2014", temps = "\u2014", rainLine = "", mmLine = "";
+            String name = "\u2014", temps = "\u2014", rainLine = "", uvLine = "";
             wxDayNames[i] = "";
             if (d != null) {
                 name = d.date;
@@ -1180,14 +1388,17 @@ public class MainActivity extends Screen {
                 }
                 wxDayNames[i] = name;
                 temps = d.max + "\u00b0 / " + d.min + "\u00b0";
+                // Build-12: chance and amount share the rain line, and the line under it is the day's
+                // strongest sun — same boxes, same sizes as build-11's four lines.
                 rainLine = d.prob < 0 ? "\u2014" : (t.ar ? "\u0627\u0644\u0645\u0637\u0631 " : "Rain ") + d.prob + (t.ar ? "\u066a" : "%");
-                if (d.mm >= 0.1) mmLine = mm(d.mm) + (t.ar ? " \u0645\u0645" : " mm");
+                if (d.mm >= 0.1) rainLine += t.sep() + mm(d.mm) + (t.ar ? " \u0645\u0645" : " mm");
+                if (d.uv >= 0) uvLine = t.uvDay(d.uv);
             }
             wxName[i].setText(t.d(name));
             wxName[i].setTextColor(i == 0 && d != null ? Tokens.GOLD_200 : Tokens.PLASTER_100);
             wxTemps[i].setText(t.d(temps));
             wxRain[i].setText(t.d(rainLine));
-            wxMm[i].setText(t.d(mmLine));
+            wxUv[i].setText(t.d(uvLine));
             paintWxCard(i);
         }
         // The focused day's hours under the cards, and the dates rail down the side.
@@ -1210,21 +1421,37 @@ public class MainActivity extends Screen {
                 sub = t.prayerNames()[PrayerDay.MAGHRIB] + " " + nextTime + t.sep() + t.city();
             }
         }
+        // Build-12: a next prayer muted once from its card says so on this line.
+        if (day.nextIndex != PrayerDay.SUNRISE
+            && AdhanScheduler.muted(this, day.nextIndex, day.nextTime.getTime()))
+            sub2 = sub2.isEmpty() ? t.mutedTag() : sub2 + t.sep() + t.mutedTag();
         nextLabel = label;
         nextName = name;
         nextSub = sub;
         nextSub2 = sub2;
 
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 6; i++) paintCell(i, now);
+    }
+
+    /**
+     * One prayer card's paint (build-12: its own method, because focus and the mute mark repaint a
+     * single card between minutes). Build-11's paint: the current prayer keeps its plaster card; every
+     * other card wears its prayer's gradient (a past prayer dimmed toward the ground, as the flat tint
+     * was), and the prayer's glyph stands at the card's end side in the text's own colour. A held card
+     * takes the focus ring over the next prayer's gold one, and a card whose next call is muted once
+     * shows the slashed bell at its tag row's end.
+     */
+    private void paintCell(int i, Date now) {
+        if (day == null || cell[i] == null) return;
+        String[] names = t.prayerNames();
+        if (day.friday) names[PrayerDay.DHUHR] = t.jumuah();
+        {
             String tag = i == day.nowIndex ? t.nowTag() : (i == day.nextIndex ? t.nextTag() : "");
             if (day.ramadan && i == PrayerDay.FAJR) tag = t.suhoorTag();
             if (day.ramadan && i == PrayerDay.MAGHRIB) tag = t.iftarTag();
             boolean past = i != day.nextIndex && !day.times[i].after(now);
             int fg, ring = 0;
             boolean bold;
-            // Build-11's paint: the current prayer keeps its plaster card; every other card wears its
-            // prayer's gradient (a past prayer dimmed toward the ground, as the flat tint was), and the
-            // prayer's glyph stands at the card's end side in the text's own colour.
             GradientDrawable g = new GradientDrawable();
             g.setCornerRadius(Ui.px(20));
             int glyphColor;
@@ -1247,7 +1474,8 @@ public class MainActivity extends Screen {
                 g.setColors(new int[] {top, bottom});
                 glyphColor = ((past ? 0x73 : 0xE6) << 24) | (Tokens.PLASTER_100 & 0xFFFFFF);
             }
-            if (ring != 0) g.setStroke(Ui.ipx(3), ring);
+            if (i == focusedCell) ring = Tokens.FOCUS_RING_COLOR;
+            if (ring != 0) g.setStroke(Ui.ipx(i == focusedCell ? 4 : 3), ring);
             cell[i].setBackground(new GlyphBg(g, PRAYER_GLYPHS[i], glyphColor, 0.52f, GlyphBg.END_CENTRE, rtl));
             cellTag[i].setText(tag);
             cellName[i].setText(names[i]);
@@ -1265,6 +1493,39 @@ public class MainActivity extends Screen {
             cellTime[i].setTypeface(tf);
             if (!t.ar) cellTag[i].setLetterSpacing(0.2f);
         }
+        boolean muted = i != PrayerDay.SUNRISE && AdhanScheduler.muted(this, i, muteTarget(i));
+        cellNext[i].setVisibility(muted ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * The occurrence a card's OK would mute (build-12): this prayer's next one — today's where it is
+     * still ahead, tomorrow's where today's has passed. Noon anchors the other day's PrayerDay, the
+     * same trick the scheduler uses, so the two always name the same moment.
+     */
+    private long muteTarget(int i) {
+        Date n = now();
+        PrayerDay today = new PrayerDay(this, n);
+        if (today.times[i].after(n)) return today.times[i].getTime();
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(n);
+        cal.add(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 12);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return new PrayerDay(this, cal.getTime()).times[i].getTime();
+    }
+
+    /** OK on a prayer card (build-12): mute its next call once, or give the call back. Sunrise has no call. */
+    private void toggleMute(int i) {
+        if (i == PrayerDay.SUNRISE) return;
+        long target = muteTarget(i);
+        SharedPreferences p = Prefs.of(this);
+        if (AdhanScheduler.muted(this, i, target)) p.edit().remove("mute_once_" + i).apply();
+        else p.edit().putLong("mute_once_" + i, target).apply();
+        AdhanScheduler.sync(this);
+        lastMinute = -1;
+        render(true);
     }
 
     private void updateWifi() {
@@ -1277,12 +1538,8 @@ public class MainActivity extends Screen {
 
     private void onNodeFocused(int n) {
         if (n >= F0 && n < M0) lastFav = n;
-        setArchFocused(n == ARCH);
         List<String> h = new ArrayList<>();
-        if (n == ARCH) {
-            h.add(t.hintOk(t.today()));
-            h.add(t.hintApps());
-        } else if (n == RADIO || n == NIGHT || n == INPUTS) {
+        if (n == RADIO || n == NIGHT || n == INPUTS) {
             h.add(t.hintOk(nodeLabel[n]));
         } else if (n >= F0 && n < M0) {
             h.add(t.hintOk(t.open(nodeLabel[n])));
@@ -1294,11 +1551,6 @@ public class MainActivity extends Screen {
             h.add(t.hintOk(nodeLabel[n]));
         }
         setHints(hints, h);
-    }
-
-    private void setArchFocused(boolean f) {
-        archFocused = f;
-        if (arch != null) render(false);
     }
 
     // ---------------------------------------------------------------- radio
@@ -1731,7 +1983,7 @@ public class MainActivity extends Screen {
         root.removeView(card);
         card = null;
         for (View n : nodes) if (n != null) n.setFocusable(true);
-        nodes[ARCH].requestFocus();
+        nodes[STARS].requestFocus();
     }
 
     @Override
@@ -1750,6 +2002,11 @@ public class MainActivity extends Screen {
                 }
                 return true;
             }
+        }
+        // The 15-minute reminder (build-12) stands over everything: any key takes it down.
+        if (preReminder != null) {
+            if (e.getAction() == KeyEvent.ACTION_UP) dismissPreReminder();
+            return true;
         }
         // The station list (from the radio card): Back steps back, Up/Down move through it.
         if (chooser != null) return chooserKey(e);
@@ -1800,8 +2057,13 @@ public class MainActivity extends Screen {
             return super.dispatchKeyEvent(e);
         }
         if (k == KeyEvent.KEYCODE_BACK) {
-            // Back on Home returns focus to the arch and never leaves Home.
-            if (e.getAction() == KeyEvent.ACTION_UP) nodes[ARCH].requestFocus();
+            // Back out of the dates rail returns to Prayer stars (build-12); elsewhere on Home, Back
+            // returns focus to Prayer stars and never leaves Home.
+            if (railFocused) {
+                if (e.getAction() == KeyEvent.ACTION_UP) exitRail();
+                return true;
+            }
+            if (e.getAction() == KeyEvent.ACTION_UP) nodes[STARS].requestFocus();
             return true;
         }
         if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT
@@ -1827,17 +2089,41 @@ public class MainActivity extends Screen {
         int day = currentWxCard();
         if (day >= 0) {
             View to = left ? wxCard[Math.max(0, day - 1)] : right ? wxCard[Math.min(6, day + 1)]
-                : up ? nodes[day <= 3 ? ARCH : STARS] : nodes[F0 + WX_DOWN[day]];
+                : up ? nodes[STARS] : nodes[F0 + WX_DOWN[day]];
             if (to != null) to.requestFocus();
             return;
         }
+        // The prayer cards (build-12): Left and Right walk the six and rest at the ends, Down returns
+        // to Prayer stars, and Up leaves by the nearest header pill — Maghrib to the radio, Isha to
+        // Wi-Fi; the other cards have nothing over them and rest.
+        int cellI = currentCell();
+        if (cellI >= 0) {
+            if (left) { if (cellI > 0) cell[cellI - 1].requestFocus(); }
+            else if (right) { if (cellI < 5) cell[cellI + 1].requestFocus(); }
+            else if (down) nodes[STARS].requestFocus();
+            else if (up) {
+                if (cellI == 4) nodes[RADIO].requestFocus();
+                else if (cellI == 5) nodes[WIFI].requestFocus();
+            }
+            return;
+        }
+        // The dates rail (build-12) holds the remote while it is in it: Up and Down walk its whole
+        // list, Left steps back out to Prayer stars, Right rests.
+        if (railFocused) {
+            if (up) moveRail(-1);
+            else if (down) moveRail(1);
+            else if (left) exitRail();
+            return;
+        }
         int from = currentNode();
-        if (from < 0) { nodes[ARCH].requestFocus(); return; }
+        if (from < 0) { nodes[STARS].requestFocus(); return; }
         int to = -1;
         switch (from) {
-            case ARCH: to = right ? STARS : up ? RADIO : -1; break;
-            case STARS: to = left ? ARCH : up ? WIFI : -1; break;
-            case RADIO: to = right ? WIFI : down ? ARCH : -1; break;
+            case STARS:
+                if (right) { enterRail(); return; }
+                to = up ? WIFI : -1;
+                break;
+            case RADIO: to = right ? WIFI : down ? STARS : -1; break;
             case WIFI: to = left ? RADIO : right ? (nodes[INPUTS] != null ? INPUTS : NIGHT) : down ? STARS : -1; break;
             case INPUTS: to = left ? WIFI : right ? NIGHT : down ? F0 + 3 : -1; break;
             case NIGHT: to = left ? (nodes[INPUTS] != null ? INPUTS : WIFI) : right ? SETTINGS : down ? F0 + 3 : -1; break;
@@ -1845,20 +2131,20 @@ public class MainActivity extends Screen {
             default:
                 if (from >= F0 && from < M0) {
                     int i = from - F0;
-                    if (left) to = i == 0 ? ARCH : from - 1;
+                    if (left) to = i == 0 ? -1 : from - 1;
                     else if (right) to = i == 3 ? -1 : from + 1;
                     else if (up) { wxCard[WX_UP[i]].requestFocus(); return; }
                     else to = M0 + new int[] {0, 1, 3, 4}[i];
                 } else {
                     int i = from - M0;
-                    if (left) to = i == 0 ? ARCH : from - 1;
+                    if (left) to = i == 0 ? -1 : from - 1;
                     else if (right) to = from == ALL ? -1 : from + 1;
                     else if (up) to = lastFav;
                     else to = -1;
                 }
         }
-        // Down from the pills over the panel lands on the day being browsed (today until a card is held).
-        if (down && (from == ARCH || from == STARS)) { wxCard[wxDay].requestFocus(); return; }
+        // Down from the pill over the panel lands on the day being browsed (today until a card is held).
+        if (down && from == STARS) { wxCard[wxDay].requestFocus(); return; }
         if (to >= 0 && nodes[to] != null) nodes[to].requestFocus();
     }
 
@@ -1866,6 +2152,88 @@ public class MainActivity extends Screen {
         View f = getCurrentFocus();
         for (int i = 0; i < NODES; i++) if (nodes[i] == f) return i;
         return -1;
+    }
+
+    /** The prayer card holding the remote's focus, or -1: the cards are not nodes either. */
+    private int currentCell() {
+        View f = getCurrentFocus();
+        for (int i = 0; i < 6; i++) if (cell[i] == f) return i;
+        return -1;
+    }
+
+    /**
+     * Into the dates rail (build-12): Right from Prayer stars. The remote stays on the pill — the rail
+     * is a region, not a view — and move() reads railFocused while it lasts. The selection resumes
+     * where the session left it; a fresh start begins at the top.
+     */
+    private void enterRail() {
+        if (railList == null || railList.isEmpty()) return;
+        railFocused = true;
+        renderDates(now());
+        List<String> h = new ArrayList<>();
+        h.add(t.hintBackHome());
+        setHints(hints, h);
+    }
+
+    /** Out of the rail, back to Prayer stars: the rail renders from the top again, selection kept. */
+    private void exitRail() {
+        railFocused = false;
+        renderDates(now());
+        onNodeFocused(STARS);
+    }
+
+    /** One step along the rail's full list; the window follows the selection (renderDates). */
+    private void moveRail(int d) {
+        if (railList == null || railList.isEmpty()) return;
+        railSel = Math.max(0, Math.min(railList.size() - 1, railSel + d));
+        renderDates(now());
+    }
+
+    /**
+     * The 15-minute reminder over Home (build-12): the prayer's name large over its "in 15 minutes",
+     * on a lapis card with a gold edge, centred. Any key takes it down (dispatchKeyEvent), and the
+     * tick takes it down after about 25 seconds; either way focus returns to Prayer stars.
+     */
+    private void showPreReminder(int prayer, long at) {
+        if (prayer < 0 || prayer > 5 || prayer == PrayerDay.SUNRISE || root == null) return;
+        if (preReminder != null) dismissPreReminder();
+        String[] names = t.prayerNames();
+        PrayerDay d = new PrayerDay(this, now());
+        if (d.friday) names[PrayerDay.DHUHR] = t.jumuah();
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(Ui.ipx(56), Ui.ipx(40), Ui.ipx(56), Ui.ipx(40));
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[] {Tokens.LAPIS_700, Tokens.LAPIS_800});
+        g.setCornerRadius(Ui.px(28));
+        g.setStroke(Ui.ipx(3), Tokens.GOLD_400);
+        box.setBackground(g);
+        TextView name = text(ui600, 64, Tokens.PLASTER_100);
+        name.setText(t.d(names[prayer]));
+        name.setGravity(Gravity.CENTER_HORIZONTAL);
+        name.setSingleLine(true);
+        box.addView(name, new LinearLayout.LayoutParams(-2, -2));
+        TextView sub = text(ui500, 34, Tokens.GOLD_200);
+        sub.setText(t.d(t.reminderIn()));
+        sub.setGravity(Gravity.CENTER_HORIZONTAL);
+        sub.setSingleLine(true);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
+        slp.topMargin = Ui.ipx(12);
+        box.addView(sub, slp);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Ui.ipx(760),
+            FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        root.addView(box, lp);
+        preReminder = box;
+        preReminderShownAt = System.currentTimeMillis();
+    }
+
+    /** The reminder down again, focus back on Prayer stars. */
+    private void dismissPreReminder() {
+        if (preReminder == null) return;
+        root.removeView(preReminder);
+        preReminder = null;
+        if (nodes[STARS] != null) nodes[STARS].requestFocus();
     }
 
     /** The day card holding the remote's focus, or -1: the cards are not nodes, so currentNode misses them. */

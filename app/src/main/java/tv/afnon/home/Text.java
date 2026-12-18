@@ -618,6 +618,56 @@ final class Text {
     /** The rail's mark on a Hijri occasion's date: from the calendar, so the moon has the last word. */
     String expectedTag() { return ar ? "متوقع" : "expected"; }
 
+    /** The rail's and the prayer card's mark on a one-shot muted prayer (build-12): its next call is off. */
+    String mutedTag() { return ar ? "\u0635\u0627\u0645\u062a" : "Muted"; }
+
+    /** The 15-minute reminder's second line (build-12): the prayer is a quarter hour away. */
+    String reminderIn() { return ar ? "\u0628\u0639\u062f 15 \u062f\u0642\u064a\u0642\u0629" : "in 15 minutes"; }
+
+    /** The rain window's first span (build-12): "Rain 15:00 \u2192 18:00". The digits are the caller's. */
+    String rainSpan(int from, int to, boolean h24) {
+        return (ar ? "\u0627\u0644\u0645\u0637\u0631 " : "Rain ") + hourLabel(from, h24) + " \u2192 " + hourLabel(to, h24);
+    }
+
+    /** A further rain span the same day, the word not repeated: "13:00 \u2192 19:00". */
+    String rainSpanMore(int from, int to, boolean h24) {
+        return hourLabel(from, h24) + " \u2192 " + hourLabel(to, h24);
+    }
+
+    /** A dry day on the rain line (build-12). */
+    String noRainExpected() { return ar ? "\u0644\u0627 \u0645\u0637\u0631 \u0645\u062a\u0648\u0642\u0639" : "No rain expected"; }
+
+    /** The UV index's band, for the panel header and the day cards (build-12). */
+    String uvCategory(int uv) {
+        if (uv < 3) return ar ? "\u0645\u0646\u062e\u0641\u0636" : "Low";
+        if (uv < 6) return ar ? "\u0645\u0639\u062a\u062f\u0644" : "Moderate";
+        if (uv < 8) return ar ? "\u0639\u0627\u0644\u064d" : "High";
+        if (uv < 11) return ar ? "\u0639\u0627\u0644\u064d \u062c\u062f\u0627\u064b" : "Very High";
+        return ar ? "\u0634\u062f\u064a\u062f" : "Extreme";
+    }
+
+    /** The day card's UV line (build-12): "UV 8 \u00b7 Very High". */
+    String uvDay(int uv) { return "UV " + uv + sep() + uvCategory(uv); }
+
+    /** The header's current UV (build-12): "UV 6 High". */
+    String uvNow(int uv) { return "UV " + uv + " " + uvCategory(uv); }
+
+    /** The US air-quality index's band (build-12): the header shows the word only. */
+    String aqiCategory(int aqi) {
+        if (aqi <= 50) return ar ? "\u062c\u064a\u062f" : "Good";
+        if (aqi <= 100) return ar ? "\u0645\u0639\u062a\u062f\u0644" : "Moderate";
+        return ar ? "\u0633\u064a\u0626" : "Poor";
+    }
+
+    /** The header's air line (build-12): "Air Good". */
+    String airNow(int aqi) { return (ar ? "\u0627\u0644\u0647\u0648\u0627\u0621 " : "Air ") + aqiCategory(aqi); }
+
+    /** What OK does on a held prayer card (build-12): mute that prayer's next call, or give it back. */
+    String muteHint(String name, boolean muted) {
+        return ar ? (muted ? "\u062a\u0634\u063a\u064a\u0644 \u0623\u0630\u0627\u0646 " + name + " \u0627\u0644\u0642\u0627\u062f\u0645" : "\u0643\u062a\u0645 \u0623\u0630\u0627\u0646 " + name + " \u0627\u0644\u0642\u0627\u062f\u0645")
+                  : (muted ? "Unmute " + name : "Mute " + name + " once");
+    }
+
     /** The rail's countdown on its own: "today", "tomorrow", "in 62 days". */
     String countdown(int days) {
         if (days <= 0) return ar ? "اليوم" : "today";

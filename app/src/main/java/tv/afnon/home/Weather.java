@@ -47,13 +47,16 @@ final class Weather {
         final String date;
         final int max, min, prob;
         final double mm;
+        /** The day's highest UV index (build-12); -1 when the feed gave none. */
+        final int uv;
 
-        Day(String date, int max, int min, int prob, double mm) {
+        Day(String date, int max, int min, int prob, double mm, int uv) {
             this.date = date;
             this.max = max;
             this.min = min;
             this.prob = prob;
             this.mm = mm;
+            this.uv = uv;
         }
     }
 
@@ -89,10 +92,11 @@ final class Weather {
         List<Day> out = new ArrayList<>();
         for (String row : saved.split(";")) {
             String[] f = row.split("\\|");
-            if (f.length != 5) continue;
+            if (f.length != 5 && f.length != 6) continue;
             try {
                 out.add(new Day(f[0], Integer.parseInt(f[1]), Integer.parseInt(f[2]),
-                    Integer.parseInt(f[3]), Double.parseDouble(f[4])));
+                    Integer.parseInt(f[3]), Double.parseDouble(f[4]),
+                    f.length == 6 ? Integer.parseInt(f[5]) : -1));
             } catch (NumberFormatException ignored) {
                 // A half-written cache entry: skip the day rather than the week.
             }
@@ -173,9 +177,9 @@ final class Weather {
     private static String forecastUrl(Prefs.City city) {
         return String.format(Locale.ROOT,
             "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
-                + "&current=temperature_2m"
-                + "&hourly=temperature_2m,precipitation_probability,precipitation"
-                + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum"
+                + "&current=temperature_2m,uv_index"
+                + "&hourly=temperature_2m,precipitation_probability,precipitation,uv_index"
+                + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max"
                 + "&forecast_days=7&timezone=auto",
             city.lat, city.lng);
     }
@@ -197,21 +201,25 @@ final class Weather {
                 JSONObject json = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
                 SharedPreferences.Editor edit = p.edit();
                 edit.putFloat("wx_temp", (float) json.getJSONObject("current").getDouble("temperature_2m"));
+                if (!json.getJSONObject("current").isNull("uv_index"))
+                    edit.putFloat("wx_uv_now", (float) json.getJSONObject("current").getDouble("uv_index"));
                 JSONObject daily = json.getJSONObject("daily");
                 JSONArray dates = daily.getJSONArray("time");
                 JSONArray max = daily.getJSONArray("temperature_2m_max");
                 JSONArray min = daily.getJSONArray("temperature_2m_min");
                 JSONArray probs = daily.optJSONArray("precipitation_probability_max");
                 JSONArray sums = daily.optJSONArray("precipitation_sum");
+                JSONArray uvMax = daily.optJSONArray("uv_index_max");
                 StringBuilder week = new StringBuilder();
                 int rain = -1;
                 for (int i = 0; i < dates.length(); i++) {
                     int prob = probs != null && !probs.isNull(i) ? probs.getInt(i) : -1;
                     double mm = sums != null && !sums.isNull(i) ? sums.getDouble(i) : 0;
+                    int uv = uvMax != null && !uvMax.isNull(i) ? (int) Math.round(uvMax.getDouble(i)) : -1;
                     if (i == 0) rain = prob;
                     if (week.length() > 0) week.append(';');
-                    week.append(String.format(Locale.ROOT, "%s|%d|%d|%d|%.1f", dates.getString(i),
-                        Math.round(max.getDouble(i)), Math.round(min.getDouble(i)), prob, mm));
+                    week.append(String.format(Locale.ROOT, "%s|%d|%d|%d|%.1f|%d", dates.getString(i),
+                        Math.round(max.getDouble(i)), Math.round(min.getDouble(i)), prob, mm, uv));
                 }
                 edit.putInt("wx_rain", rain);
                 edit.putString("wx_week", week.toString());
@@ -226,6 +234,9 @@ final class Weather {
                     edit.putInt("wx_rain_to_" + i, window[1]);
                     if (dayHours == null) edit.remove("wx_hours_" + i);
                     else edit.putString("wx_hours_" + i, dayHours);
+                    String dayUv = uvHours(hourly, date);
+                    if (dayUv == null) edit.remove("wx_uv_" + i);
+                    else edit.putString("wx_uv_" + i, dayUv);
                     if (i == 0) {
                         edit.putInt("wx_rain_from", window[0]);
                         edit.putInt("wx_rain_to", window[1]);
@@ -241,6 +252,113 @@ final class Weather {
             if (!has(c) || week(c) == null || hours(c) == null || hoursFor(c, 6) == null) {
                 p.edit().putLong("wx_at", System.currentTimeMillis() - CACHE_MS + 900_000L).apply();
             }
+        }
+        fetchAir(c);
+    }
+
+    /**
+     * One day's hourly UV for the cache, "hour|index" rows (build-12): the header's current reading is
+     * picked off today's curve. Null when the feed gave no UV for that date.
+     */
+    private static String uvHours(JSONObject hourly, String today) {
+        try {
+            if (hourly == null) return null;
+            JSONArray times = hourly.optJSONArray("time");
+            JSONArray uvs = hourly.optJSONArray("uv_index");
+            if (times == null || uvs == null) return null;
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < times.length() && i < uvs.length(); i++) {
+                String at = times.optString(i, "");
+                if (!at.startsWith(today) || at.length() < 13 || uvs.isNull(i)) continue;
+                if (out.length() > 0) out.append(';');
+                out.append(String.format(Locale.ROOT, "%d|%d",
+                    Integer.parseInt(at.substring(11, 13)), Math.round(uvs.getDouble(i))));
+            }
+            return out.length() == 0 ? null : out.toString();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** The current UV index (build-12): today's curve at this hour, else the feed's current reading; -1 when unknown. */
+    static int uvNow(Context c) {
+        int uv = lookup(Prefs.of(c).getString("wx_uv_0", null),
+            java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY));
+        if (uv >= 0) return uv;
+        return Prefs.of(c).contains("wx_uv_now") ? Math.round(Prefs.of(c).getFloat("wx_uv_now", -1)) : -1;
+    }
+
+    /** The current US AQI (build-12) off today's cached curve; -1 when unknown or older than six hours. */
+    static int aqiNow(Context c) {
+        SharedPreferences p = Prefs.of(c);
+        if (System.currentTimeMillis() - p.getLong("wx_aqi_at", 0) > 6 * 3_600_000L) return -1;
+        return lookup(p.getString("wx_aqi", null),
+            java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY));
+    }
+
+    /** One "hour|value" row's value in a cached curve, or -1 when it is not there. */
+    private static int lookup(String saved, int hour) {
+        if (saved == null) return -1;
+        for (String row : saved.split(";")) {
+            String[] f = row.split("\\|");
+            if (f.length != 2) continue;
+            try {
+                if (Integer.parseInt(f[0]) == hour) return Integer.parseInt(f[1]);
+            } catch (NumberFormatException ignored) {
+                // A half-written row: keep looking.
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * The air over the same place (build-12): Open-Meteo's Air Quality API (CAMS), hourly US AQI for
+     * today, cached beside the weather. It rides the weather fetch but answers to no one — any failure
+     * is silent and leaves the last reading (or none), and the panel simply shows no air line.
+     */
+    private static void fetchAir(Context c) {
+        try {
+            Prefs.City city = Prefs.city(c);
+            String url = String.format(Locale.ROOT,
+                "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%.4f&longitude=%.4f"
+                    + "&hourly=us_aqi&forecast_days=2&timezone=auto", city.lat, city.lng);
+            HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(15_000);
+            conn.setReadTimeout(15_000);
+            try {
+                if (conn.getResponseCode() != 200) return;
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                try (InputStream in = conn.getInputStream()) {
+                    byte[] buf = new byte[16 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+                JSONObject hourly = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8))
+                    .optJSONObject("hourly");
+                if (hourly == null) return;
+                JSONArray times = hourly.optJSONArray("time");
+                JSONArray aqi = hourly.optJSONArray("us_aqi");
+                if (times == null || aqi == null || times.length() == 0) return;
+                // The feed starts today, so its first row's date is today's.
+                String first = times.optString(0, "");
+                if (first.length() < 13) return;
+                String today = first.substring(0, 10);
+                StringBuilder rows = new StringBuilder();
+                for (int i = 0; i < times.length() && i < aqi.length(); i++) {
+                    String at = times.optString(i, "");
+                    if (!at.startsWith(today) || at.length() < 13 || aqi.isNull(i)) continue;
+                    if (rows.length() > 0) rows.append(';');
+                    rows.append(String.format(Locale.ROOT, "%d|%d",
+                        Integer.parseInt(at.substring(11, 13)), Math.round(aqi.getDouble(i))));
+                }
+                if (rows.length() == 0) return;
+                Prefs.of(c).edit().putString("wx_aqi", rows.toString())
+                    .putLong("wx_aqi_at", System.currentTimeMillis()).apply();
+            } finally {
+                conn.disconnect();
+            }
+        } catch (Exception ignored) {
+            // Air is a garnish: no reading, no line, no fuss.
         }
     }
 

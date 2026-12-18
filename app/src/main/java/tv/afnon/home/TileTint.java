@@ -15,6 +15,32 @@ import android.graphics.drawable.Drawable;
 final class TileTint {
     private TileTint() {}
 
+    /**
+     * Build-12: four favourites keep hand-picked pairs instead of their icons' sampled colour. Every
+     * one of their icons reads red, so build-11's row came out a single maroon family where Mo's
+     * approved drawing gives each app its own colour. Each pair is a different hue, and plaster text
+     * (the tile label) keeps 4.5:1 or better at both stops — measured stop by stop against both white
+     * and plaster: amber 5.59/4.54 and 9.37/7.62, red 6.47/5.26 and 10.02/8.15, charcoal 11.27/9.16
+     * and 17.86/14.52, blue 6.70/5.45 and 10.36/8.42. The amber top sits a shade deeper than the
+     * family's brightest (#B45309) for the plaster label's sake. Night halves the light, as the
+     * sampled pairs do, and the contrast only grows.
+     */
+    private static final java.util.Map<String, int[]> CURATED = new java.util.HashMap<>();
+    static {
+        CURATED.put("com.ultrastream.ultraxcplayer", new int[] {0xFFA84E08, 0xFF7C2D12});
+        CURATED.put("org.smarttube.stable", new int[] {0xFFB91C1C, 0xFF7F1D1D});
+        CURATED.put("com.netflix.ninja", new int[] {0xFF3A3A42, 0xFF17171C});
+        CURATED.put("com.tcl.tv", new int[] {0xFF1D4ED8, 0xFF1E3A8A});
+    }
+
+    /** The tile pair for one app: its curated pair where one is kept, else its icon's own colour. */
+    static int[] pairFor(String pkg, Drawable icon, boolean night) {
+        int[] curated = pkg == null ? null : CURATED.get(pkg);
+        if (curated == null) return pair(icon, night);
+        if (!night) return curated;
+        return new int[] {scale(curated[0], 0.55f), scale(curated[1], 0.55f)};
+    }
+
     /** {top, bottom} for the tile behind this icon, or null when the icon has no colour worth using. */
     static int[] pair(Drawable icon, boolean night) {
         int base = dominant(icon);

@@ -27,7 +27,8 @@ final class Reminders {
         for (int i = 0; i < 6; i++) {
             if (i == PrayerDay.SUNRISE) continue;
             long since = now.getTime() - day.times[i].getTime();
-            if (since >= 0 && since < CALL_WINDOW_MS && Prefs.bell(c, i)) return i;
+            if (since >= 0 && since < CALL_WINDOW_MS && Prefs.bell(c, i)
+                && !AdhanScheduler.muted(c, i, day.times[i].getTime())) return i;
         }
         return -1;
     }
