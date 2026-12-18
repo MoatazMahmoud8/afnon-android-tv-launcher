@@ -451,6 +451,7 @@ abstract class Screen extends Activity {
         android.graphics.Paint.FontMetricsInt fm = v.getPaint().getFontMetricsInt();
         int half = Math.round((v.getTextSize() * lh - (fm.descent - fm.ascent)) / 2);
         ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+        if (lp == null) return;
         Object base = v.getTag();
         int[] b = base instanceof int[] ? (int[]) base : new int[] {lp.topMargin, lp.bottomMargin};
         v.setTag(b);
