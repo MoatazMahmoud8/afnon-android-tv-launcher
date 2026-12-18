@@ -21,6 +21,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Fetch adhan recordings (not committed; see tools/fetch-adhans.sh)
+        run: bash tools/fetch-adhans.sh
+      - name: Fetch spoken reminder clips (Egyptian voice)
+        run: |
+          pip install --quiet edge-tts
+          VOICE=ar-EG-ShakirNeural bash tools/fetch-announce.sh
       - run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
@@ -30,4 +36,6 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "build-${{ github.run_number }}" app/build/outputs/apk/debug/*.apk --title "Afnon Brisbane build ${{ github.run_number }}" --notes "Debug APK from main ${{ github.sha }}" || gh release upload "build-${{ github.run_number }}" app/build/outputs/apk/debug/*.apk --clobber
+        run: |
+          (cd app/build/outputs/apk/debug && sha256sum app-debug.apk > afnon.apk.sha256)
+          gh release create "build-${{ github.run_number }}" app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/afnon.apk.sha256 --title "Afnon Brisbane build ${{ github.run_number }}" --notes "Debug APK from main ${{ github.sha }}" || gh release upload "build-${{ github.run_number }}" app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/afnon.apk.sha256 --clobber
