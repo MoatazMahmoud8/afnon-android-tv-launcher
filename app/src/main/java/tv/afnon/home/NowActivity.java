@@ -141,14 +141,14 @@ public class NowActivity extends Screen {
         adhkarText = text(sacred, 46, Tokens.PLASTER_100);
         adhkarText.setGravity(Gravity.CENTER_HORIZONTAL);
         adhkarText.setTextDirection(View.TEXT_DIRECTION_RTL);
-        lineHeight(adhkarText, 1.6f);
         adhkarText.setVisibility(View.GONE);
         place(adhkarText, 260, 300, 1400, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lineHeight(adhkarText, 1.6f);
         adhkarEn = text(ui400, 27, Tokens.MIST_400);
         adhkarEn.setGravity(Gravity.CENTER_HORIZONTAL);
-        lineHeight(adhkarEn, 1.4f);
         adhkarEn.setVisibility(View.GONE);
         place(adhkarEn, 360, 720, 1200, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lineHeight(adhkarEn, 1.4f);
 
         setContentView(root);
         updatePlayLabel();
