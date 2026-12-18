@@ -3,8 +3,10 @@ package tv.afnon.home;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.widget.FrameLayout;
 
 /**
@@ -26,12 +28,19 @@ class FocusTile extends FrameLayout {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint border = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
     private final RectF ringBox = new RectF();
+    private final RectF shadowBox = new RectF();
     private final float radius;
     private int restFill;
     private int restBorder;
     private float restBorderWidth;
+    /** A two-stop vertical gradient instead of the flat rest fill (Home's app tiles, build-11). */
+    private int gradTop, gradBottom;
+    private boolean gradSet;
+    /** A soft shadow under the tile, drawn in the ring's reach so nothing outside the tile changes. */
+    private boolean lifted;
     private Look look;
     private float focusScale = Tokens.FOCUS_SCALE;
 
@@ -56,6 +65,22 @@ class FocusTile extends FrameLayout {
         restFill = fillColor;
         restBorder = borderColor;
         restBorderWidth = Ui.px(borderWidthDesignPx);
+        invalidate();
+        return this;
+    }
+
+    /** A gradient rest fill, top to bottom; the focused state still paints focus.fill flat. */
+    FocusTile setRestGradient(int top, int bottom) {
+        gradTop = top;
+        gradBottom = bottom;
+        gradSet = true;
+        invalidate();
+        return this;
+    }
+
+    /** A soft shadow under the resting tile (Home's app tiles sit on the gradient ground). */
+    FocusTile setLifted(boolean v) {
+        lifted = v;
         invalidate();
         return this;
     }
@@ -93,7 +118,16 @@ class FocusTile extends FrameLayout {
         box.set(reach, reach, getWidth() - reach, getHeight() - reach);
         boolean focused = isFocused();
         int f = focused ? Tokens.FOCUS_FILL : restFill;
-        if (f != 0) {
+        if (!focused && gradSet) {
+            if (lifted) {
+                shadow.setColor(0x59000000);
+                shadowBox.set(box.left, box.top + Ui.px(4), box.right, box.bottom + Ui.px(4));
+                c.drawRoundRect(shadowBox, radius, radius, shadow);
+            }
+            fill.setShader(new LinearGradient(0, box.top, 0, box.bottom, gradTop, gradBottom, Shader.TileMode.CLAMP));
+            c.drawRoundRect(box, radius, radius, fill);
+            fill.setShader(null);
+        } else if (f != 0) {
             fill.setColor(f);
             c.drawRoundRect(box, radius, radius, fill);
         }

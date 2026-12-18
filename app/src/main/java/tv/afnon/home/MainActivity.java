@@ -48,21 +48,44 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Afnon Home (build-9's colourful layout): the clock and the big date block, the world clocks and the
- * header pills, the prayer cards in their own colours, the week weather panel whose hourly strip follows
- * the focused day card, the apps, and the important-dates rail down the end side — no arch, no wordmark.
+/** Afnon Home (build-9's layout, painted to Mo's approved drawing in build-11): the clock and the big
+ * date block, the world clocks and the header pills, the prayer cards in their own colours, the week
+ * weather panel whose hourly strip follows the focused day card, the apps, and the important-dates rail
+ * down the end side — no arch, no wordmark.
  * The stack is budgeted line by line so every element fits the 1080p screen whole: build-8 let the header
- * run under the prayer cards and the bottom rows fall off the screen's edge. */
+ * run under the prayer cards and the bottom rows fall off the screen's edge. Build-11 changed only the
+ * paint — gradient grounds, gradient cards with a glyph on each, the apps in their own colours — over
+ * build-9's geometry and build-10's focus road, untouched. */
 public class MainActivity extends Screen {
 
     // The stack's geometry: side margin, the main column's width, and the dates rail's width, in design px.
     // The rail takes the end side; the main column keeps the rest (1920 − 2×64 − 288 − 16 between them).
     private static final float MX = 64, CW = 1488, RAIL_W = 288;
-    /** The world clocks at the header's end, west to east (Text.worldNames has the labels). */
-    private static final String[] WORLD_ZONES = {"Africa/Cairo", "Asia/Riyadh", "Asia/Dubai", "Australia/Perth"};
-    // The prayer cards' colours: each prayer its own, deep enough for plaster text (4.5:1 or better).
-    private static final int[] PRAYER_TINTS = {0xFF6D4BD8, 0xFF2470C2, 0xFF0E7C86, 0xFF2E7D32, 0xFFA84E0C, 0xFFB83A6E};
-    private static final int[] PRAYER_TINTS_NIGHT = {0xFF46348C, 0xFF1A4E85, 0xFF0A525B, 0xFF1E5221, 0xFF753607, 0xFF7C2647};
+    /** The world clocks at the header's end, west to east (Text.worldNames has the labels). Madinah keeps
+     * Riyadh's zone — the whole kingdom is on UTC+3 — and Amman is UTC+3 all year. */
+    private static final String[] WORLD_ZONES = {"Africa/Cairo", "Asia/Riyadh", "Asia/Amman", "Asia/Dubai", "Australia/Perth"};
+    // The prayer cards' gradients (build-11): each prayer its own pair, a vivid top melting into a deep
+    // bottom, every stop dark enough for plaster text (4.5:1 against white, and at or better than the
+    // flat tints build-9 shipped against plaster). Night pairs are the same hues at half light.
+    private static final int[][] PRAYER_GRAD = {
+        {0xFF7950C8, 0xFF4A2A96}, {0xFF1F63BC, 0xFF123C7A}, {0xFF0C6E7C, 0xFF064A56},
+        {0xFF2A7531, 0xFF17481C}, {0xFFA8500D, 0xFF6E3406}, {0xFFBA3E72, 0xFF7A224C}};
+    private static final int[][] PRAYER_GRAD_NIGHT = {
+        {0xFF3C2864, 0xFF25154B}, {0xFF10325E, 0xFF091E3D}, {0xFF06373E, 0xFF03252B},
+        {0xFF153A18, 0xFF0C240E}, {0xFF542806, 0xFF371A03}, {0xFF5D1F39, 0xFF3D1126}};
+    /** The glyph on each prayer card, Fajr to Isha: crescent and star, sunrise, sun, sun behind cloud, sunset, crescent. */
+    private static final int[] PRAYER_GLYPHS = {Glyphs.CRESCENT_STAR, Glyphs.SUNRISE, Glyphs.SUN,
+        Glyphs.SUN_CLOUD, Glyphs.SUNSET, Glyphs.CRESCENT};
+    // The weather cards' gradients by condition (see wxBucket): heavy rain, rain, storm, partly cloudy, sunny.
+    private static final int[][] WX_GRAD = {
+        {0xFF2A5DA8, 0xFF14386E}, {0xFF2868BE, 0xFF1A4E96}, {0xFF8456C8, 0xFF4A2A85},
+        {0xFF446EA4, 0xFF2E4C74}, {0xFF96620E, 0xFF6E4506}};
+    private static final int[][] WX_GRAD_NIGHT = {
+        {0xFF152E54, 0xFF0A1C37}, {0xFF14345F, 0xFF0D274B}, {0xFF422B64, 0xFF251542},
+        {0xFF223752, 0xFF17263A}, {0xFF4B3107, 0xFF372203}};
+    private static final int[] WX_GLYPHS = {Glyphs.HEAVY_RAIN, Glyphs.RAIN, Glyphs.STORM,
+        Glyphs.SUN_CLOUD, Glyphs.SUN};
+    private static final int WX_HEAVY = 0, WX_RAIN = 1, WX_STORM = 2, WX_PARTLY = 3, WX_SUNNY = 4;
 
     private static final int ARCH = 0, WIFI = 1, SETTINGS = 2, F0 = 3, M0 = 7, ALL = 12, RADIO = 13, NIGHT = 14, INPUTS = 15,
         STARS = 16, NODES = 17;
@@ -85,12 +108,12 @@ public class MainActivity extends Screen {
     private boolean wxFocused;
     private java.util.List<Weather.Day> wxWeek;
     private final String[] wxDayNames = new String[7];
-    /** The dates rail's five entries: name, date and countdown lines, filled by renderDates. */
-    private final TextView[] occName = new TextView[5], occDate = new TextView[5], occCount = new TextView[5];
-    private final View[] occBlock = new View[5];
+    /** The dates rail's nine entries: a name over one line with its date and countdown, filled by renderDates. */
+    private final TextView[] occName = new TextView[9], occLine = new TextView[9];
+    private final View[] occBlock = new View[9];
     /** Where D-pad Down from a day card lands among the favourites, and Up from a favourite among the days. */
     private static final int[] WX_DOWN = {0, 0, 1, 1, 2, 3, 3}, WX_UP = {0, 2, 4, 6};
-    private final TextView[] worldTime = new TextView[4];
+    private final TextView[] worldTime = new TextView[5];
     /** The next prayer's line: composed in renderMinute, counted down every second in render. */
     private String nextLabel = "", nextName = "", nextSub = "", nextSub2 = "";
     private PrayerDay day;
@@ -239,6 +262,9 @@ public class MainActivity extends Screen {
     @Override
     void build() {
         newRoot();
+        // Home's own ground (build-11): the indigo-to-teal wash with the lattice over it, in place of
+        // the flat lapis every other screen keeps.
+        root.setBackground(Ui.homeGround(this));
         // Prayer-time colours: the period's wash behind everything (Settings → Display).
         if (Prefs.grading(this)) {
             root.addView(Grade.view(this, new PrayerDay(this, now()), now()),
@@ -400,13 +426,10 @@ public class MainActivity extends Screen {
         LinearLayout chip = new LinearLayout(this);
         chip.setOrientation(LinearLayout.HORIZONTAL);
         chip.setGravity(Gravity.CENTER_VERTICAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Tokens.LAPIS_800);
-        bg.setCornerRadius(Ui.px(24));
-        bg.setStroke(Ui.ipx(1), Tokens.LINE_SOFT);
+        GradientDrawable bg = panelGradient();
         chip.setBackground(bg);
         String[] names = t.worldNames();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < WORLD_ZONES.length; i++) {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -439,11 +462,7 @@ public class MainActivity extends Screen {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(Ui.ipx(20), Ui.ipx(18), Ui.ipx(20), Ui.ipx(12));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Tokens.LAPIS_800);
-        bg.setCornerRadius(Ui.px(Tokens.RADIUS_PANEL));
-        bg.setStroke(Ui.ipx(1), Tokens.LINE_SOFT);
-        panel.setBackground(bg);
+        panel.setBackground(panelGradient());
         panel.setClipChildren(false);
 
         LinearLayout header = new LinearLayout(this);
@@ -557,15 +576,41 @@ public class MainActivity extends Screen {
         place(panel, MX, 442, CW, 322);
     }
 
-    /** A day card's ground: its weather's colour, today's gold ring, and the focus ring while it is held. */
+    /**
+     * The panels' ground (build-11): lapis-700 melting into lapis-800 with the soft line around it —
+     * the world chip, the week panel and the dates rail share it, so the three read as one family over
+     * the gradient ground. Both stops keep mist text at 5.6:1 or better.
+     */
+    private GradientDrawable panelGradient() {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[] {Tokens.LAPIS_700, Tokens.LAPIS_800});
+        g.setCornerRadius(Ui.px(28));
+        g.setStroke(Ui.ipx(1), Tokens.LINE_SOFT);
+        return g;
+    }
+
+    /**
+     * A day card's ground (build-11): its weather's gradient with the weather's glyph at the top end,
+     * today's gold ring, and the focus ring while it is held. Until the first fetch lands the card is
+     * plain lapis, as before.
+     */
     private void paintWxCard(int i) {
         Weather.Day d = wxWeek != null && i < wxWeek.size() ? wxWeek.get(i) : null;
         GradientDrawable g = new GradientDrawable();
-        g.setColor(d == null ? Tokens.LAPIS_700 : wxTint(d.prob, d.mm));
-        g.setCornerRadius(Ui.px(18));
+        g.setCornerRadius(Ui.px(22));
         if (wxFocused && wxDay == i) g.setStroke(Ui.ipx(4), Tokens.FOCUS_RING_COLOR);
         else if (i == 0 && d != null) g.setStroke(Ui.ipx(3), Tokens.GOLD_400);
-        wxCard[i].setBackground(g);
+        if (d == null) {
+            g.setColor(Tokens.LAPIS_700);
+            wxCard[i].setBackground(g);
+            return;
+        }
+        int bucket = wxBucket(d.prob, d.mm);
+        int[] pair = (Tokens.night ? WX_GRAD_NIGHT : WX_GRAD)[bucket];
+        g.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+        g.setColors(pair);
+        int glyph = d.prob < 0 ? Glyphs.CLOUD : WX_GLYPHS[bucket];
+        wxCard[i].setBackground(new GlyphBg(g, glyph, 0xD9FFFFFF, 0.34f, GlyphBg.END_TOP, rtl));
     }
 
     private void paintWxCards() {
@@ -590,22 +635,34 @@ public class MainActivity extends Screen {
             + t.sep() + t.city();
     }
 
-    /** A prayer card's colour (day and night palettes above). */
-    private int prayerTint(int i) {
-        return (Tokens.night ? PRAYER_TINTS_NIGHT : PRAYER_TINTS)[i];
+    /** A prayer card's gradient pair (day and night palettes above). */
+    private int[] prayerGrad(int i) {
+        return (Tokens.night ? PRAYER_GRAD_NIGHT : PRAYER_GRAD)[i];
     }
 
-    /** A weather card's colour by its rain: deep blue for a soaking, blue for rain, slate for a damp day, amber for a dry one. */
-    private int wxTint(int prob, double mm) {
-        boolean night = Tokens.night;
-        if (prob >= 90 || mm >= 10) return night ? 0xFF14335E : 0xFF1A4E96;
-        if (prob >= Weather.RAIN_PROBABILITY || mm >= 1) return night ? 0xFF174A7A : 0xFF2470C2;
-        if (prob >= 30 || mm >= 0.1) return night ? 0xFF2E4361 : 0xFF4A6FA5;
-        return night ? 0xFF5F3F08 : 0xFF9C6B10;
+    /**
+     * A day's weather bucket, from the two numbers the forecast caches (rain chance and amount — the
+     * cache carries no condition code, so the buckets are read from them): a near-certain soaking is
+     * heavy rain; a heavy fall the odds are unsure of is a storm; the app's own rain line (50% or a
+     * millimetre) is rain; a damp chance with something in it is partly cloudy; the rest is sunny.
+     * An unknown chance (prob under 0) reads as partly cloudy rather than inventing sun.
+     */
+    private static int wxBucket(int prob, double mm) {
+        if (prob < 0) return WX_PARTLY;
+        if (prob >= 90) return WX_HEAVY;
+        if (mm >= 15) return WX_STORM;
+        if (prob >= Weather.RAIN_PROBABILITY || mm >= 1) return WX_RAIN;
+        if (prob >= 30 && mm >= 0.1) return WX_PARTLY;
+        return WX_SUNNY;
     }
 
     private int rainBlue() {
         return Tokens.night ? 0xFF174A7A : 0xFF2470C2;
+    }
+
+    /** The rainy hours' and the rain pill's gradient (build-11): the rain blue, lighter at the top. */
+    private int[] rainGradient() {
+        return Tokens.night ? new int[] {0xFF1D5590, 0xFF174A7A} : new int[] {0xFF2E74CC, 0xFF2470C2};
     }
 
     /** c1 moved toward c2 by frac (0 keeps c1, 1 gives c2): a past prayer's card, dimmed toward the ground. */
@@ -702,26 +759,30 @@ public class MainActivity extends Screen {
     }
 
     /**
-     * The important-dates rail down the screen's end side: the next five occasions, each with its day and
-     * its countdown. Information only — it never takes the remote's focus. It stands where the wider
-     * layout's More strip used to reach; the strip keeps the main column, and the rail outranks the room
-     * it took.
+     * The important-dates rail down the screen's end side: the next nine occasions, each a name over one
+     * line carrying its day and its countdown. Information only — it never takes the remote's focus. It
+     * stands where the wider layout's More strip used to reach; the strip keeps the main column, and the
+     * rail outranks the room it took.
+     *
+     * <p>Build-11 made the entries compact at Mo's word — he asked for as many as ten in the column.
+     * Ten do not fit the rail's 790 at sizes a couch can read: a name at 20 whose second line costs
+     * Alexandria's full span (1.22 of the size, from the font's own metrics), the date line at 18, a
+     * rule over each entry — ten of those sum past the rail before any gap is left. Nine ride with room
+     * to spare: 28 of padding + the 23 title + 10 + 9 blocks of 76 + 8 gaps of 4 = 777. A block's worst
+     * case — the rule and its 4, a two-line name (48), the date line (21) — sums to 73 inside its 76, so
+     * no line is cut; a one-line name leaves its block airier, centred.
      */
     private void buildDatesRail() {
         LinearLayout rail = new LinearLayout(this);
         rail.setOrientation(LinearLayout.VERTICAL);
-        rail.setPadding(Ui.ipx(20), Ui.ipx(18), Ui.ipx(20), Ui.ipx(18));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Tokens.LAPIS_800);
-        bg.setCornerRadius(Ui.px(Tokens.RADIUS_PANEL));
-        bg.setStroke(Ui.ipx(1), Tokens.LINE_SOFT);
-        rail.setBackground(bg);
+        rail.setPadding(Ui.ipx(20), Ui.ipx(14), Ui.ipx(20), Ui.ipx(14));
+        rail.setBackground(panelGradient());
         TextView title = caps(text(ui600, 20, Tokens.GOLD_200));
         title.setText(t.datesTitle());
         title.setSingleLine(true);
         rail.addView(title, new LinearLayout.LayoutParams(-1, -2));
         lineHeight(title, 1.15f);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 9; i++) {
             LinearLayout block = new LinearLayout(this);
             block.setOrientation(LinearLayout.VERTICAL);
             block.setGravity(Gravity.CENTER_VERTICAL);
@@ -729,31 +790,32 @@ public class MainActivity extends Screen {
                 View rule = new View(this);
                 rule.setBackgroundColor(Tokens.LINE_SOFT);
                 LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, Ui.ipx(1));
-                rlp.bottomMargin = Ui.ipx(12);
+                rlp.bottomMargin = Ui.ipx(4);
                 block.addView(rule, rlp);
             }
-            occName[i] = text(ui600, 23, Tokens.PLASTER_100);
+            occName[i] = text(ui600, 20, Tokens.PLASTER_100);
             occName[i].setMaxLines(2);
             occName[i].setEllipsize(TextUtils.TruncateAt.END);
-            occDate[i] = text(ui400, 20, Tokens.GOLD_200);
-            occDate[i].setSingleLine(true);
-            occCount[i] = text(ui500, 20, Tokens.PLASTER_100);
-            occCount[i].setSingleLine(true);
+            // A wrapped name's second line in the same 1.15 box as every other line on the rail:
+            // Alexandria's own line span is 1.22 of the size, so the spacing between the two lines is
+            // scaled by 1.15 / 1.22 (0.94) to land on it.
+            occName[i].setLineSpacing(0f, 0.94f);
+            occLine[i] = text(ui500, 18, Tokens.GOLD_200);
+            occLine[i].setSingleLine(true);
+            occLine[i].setEllipsize(TextUtils.TruncateAt.END);
             block.addView(occName[i], new LinearLayout.LayoutParams(-1, -2));
-            block.addView(occDate[i], new LinearLayout.LayoutParams(-1, -2));
-            block.addView(occCount[i], new LinearLayout.LayoutParams(-1, -2));
+            block.addView(occLine[i], new LinearLayout.LayoutParams(-1, -2));
             lineHeight(occName[i], 1.15f);
-            lineHeight(occDate[i], 1.15f);
-            lineHeight(occCount[i], 1.15f);
+            lineHeight(occLine[i], 1.15f);
             occBlock[i] = block;
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, Ui.ipx(132));
-            blp.topMargin = Ui.ipx(i == 0 ? 12 : 6);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, Ui.ipx(76));
+            blp.topMargin = Ui.ipx(i == 0 ? 10 : 4);
             rail.addView(block, blp);
         }
         place(rail, MX + CW + 16, 236, RAIL_W, 790);
     }
 
-    /** Fills the rail from {@link #occasions}: the next five, with their days and countdowns. */
+    /** Fills the rail from {@link #occasions}: the next nine, day and countdown together on one line. */
     private void renderDates(Date now) {
         java.util.List<Occasion> list = occasions(now);
         Locale loc = t.ar ? Locale.forLanguageTag("ar-EG-u-nu-latn") : Locale.UK;
@@ -761,7 +823,7 @@ public class MainActivity extends Screen {
         SimpleDateFormat withYear = new SimpleDateFormat("d MMM yyyy", loc);
         Calendar thisYear = Calendar.getInstance();
         thisYear.setTime(now);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 9; i++) {
             if (i >= list.size()) {
                 occBlock[i].setVisibility(View.GONE);
                 continue;
@@ -772,8 +834,7 @@ public class MainActivity extends Screen {
             String date = (o.when.get(Calendar.YEAR) != thisYear.get(Calendar.YEAR) ? withYear : withDay)
                 .format(o.when.getTime());
             if (o.expected) date += t.sep() + t.expectedTag();
-            occDate[i].setText(t.d(date));
-            occCount[i].setText(t.d(t.countdown(o.days)));
+            occLine[i].setText(t.d(date + t.sep() + t.countdown(o.days)));
         }
     }
 
@@ -799,8 +860,13 @@ public class MainActivity extends Screen {
             hrHour[i].setTextColor(rainy ? Tokens.PLASTER_100 : Tokens.MIST_400);
             hrBody[i].setText(hr == null ? "" : t.d(hr.temp + "\u00b0" + (hr.prob >= 0 ? " \u00b7 " + hr.prob + (t.ar ? "\u066a" : "%") : "")));
             GradientDrawable g = new GradientDrawable();
-            g.setColor(rainy ? rainBlue() : Tokens.LAPIS_700);
-            g.setCornerRadius(Ui.px(12));
+            if (rainy) {
+                g.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+                g.setColors(rainGradient());
+            } else {
+                g.setColor(Tokens.LAPIS_700);
+            }
+            g.setCornerRadius(Ui.px(14));
             if (wxDay == 0 && hr != null && hr.hour == nowHour) g.setStroke(Ui.ipx(2), Tokens.GOLD_400);
             hrBlock[i].setBackground(g);
         }
@@ -810,8 +876,7 @@ public class MainActivity extends Screen {
         int[] window = Weather.rainWindowFor(this, wxDay);
         if (Prefs.weather(this) && window[0] >= 0 && window[1] > window[0]) {
             rainPill.setText(t.d(t.rainStartsStops(window[0], window[1], h24)));
-            GradientDrawable g = new GradientDrawable();
-            g.setColor(rainBlue());
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, rainGradient());
             g.setCornerRadius(Ui.px(999));
             rainPill.setBackground(g);
             rainPill.setTextColor(0xFFFFFFFF);
@@ -974,19 +1039,29 @@ public class MainActivity extends Screen {
     }
 
     private View favouriteTile(String pkg, int node, float x, float y, float w) {
-        FocusTile b = new FocusTile(this, Tokens.RADIUS_TILE);
+        if (!icons.containsKey(pkg)) icons.put(pkg, Apps.icon(this, pkg));
+        // Build-11: the tile wears the app's own colour — a gradient taken from its icon (see TileTint),
+        // darkened until the plaster label keeps its contrast; an icon with no colour to give keeps the
+        // lapis pair. The icon and label sit centred in the tile, as in the approved drawing; the tile's
+        // box, padding and icon size do not move.
+        FocusTile b = new FocusTile(this, 22);
+        int[] pair = TileTint.pair(icons.get(pkg), Tokens.night);
+        if (pair != null) b.setRestGradient(pair[0], pair[1]);
+        else b.setRestGradient(Tokens.LAPIS_700, Tokens.LAPIS_800);
+        b.setLifted(true);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
         // Icon over label inside 118: 16 + 44 + the label's 34 + 12 = 106 (build-8's padding and icon
         // summed to more than its tile, and the labels were cut at the tile's bottom edge).
         col.setPadding(Ui.ipx(24), Ui.ipx(16), Ui.ipx(24), Ui.ipx(12));
         ImageView icon = new ImageView(this);
-        icon.setScaleType(ImageView.ScaleType.FIT_START);
-        if (!icons.containsKey(pkg)) icons.put(pkg, Apps.icon(this, pkg));
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         Apps.showIcon(icon, icons.get(pkg));
         String name = appName(pkg);
         TextView label = text(ui500, Apps.isLatin(name) ? 28 : 30, Tokens.PLASTER_100);
         label.setText(name);
+        label.setGravity(Gravity.CENTER_HORIZONTAL);
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(icon, new LinearLayout.LayoutParams(Ui.ipx(44), Ui.ipx(44)));
@@ -1012,7 +1087,11 @@ public class MainActivity extends Screen {
     }
 
     private View moreTile(String pkg, int node, float x, float y, float w) {
-        FocusTile b = new FocusTile(this, Tokens.RADIUS_CELL);
+        // The More strip stays quieter than the favourites (build-11): the lapis gradient and the same
+        // soft shadow and corners, no colour of its own.
+        FocusTile b = new FocusTile(this, 18);
+        b.setRestGradient(Tokens.LAPIS_700, Tokens.LAPIS_800);
+        b.setLifted(true);
         String name = appName(pkg);
         TextView label = text(ui400, 22, Tokens.PLASTER_100);
         label.setText(name);
@@ -1031,7 +1110,7 @@ public class MainActivity extends Screen {
     }
 
     private View allAppsTile(float x, float y, float w) {
-        FocusTile b = new FocusTile(this, Tokens.RADIUS_CELL);
+        FocusTile b = new FocusTile(this, 18);
         b.setRest(0, Tokens.LINE_DASH, 2).setDashed();
         TextView label = text(ui400, 22, Tokens.PLASTER_100);
         // Two lines: the dashed tile is too narrow for "All apps · N" on one.
@@ -1141,17 +1220,35 @@ public class MainActivity extends Screen {
             if (day.ramadan && i == PrayerDay.FAJR) tag = t.suhoorTag();
             if (day.ramadan && i == PrayerDay.MAGHRIB) tag = t.iftarTag();
             boolean past = i != day.nextIndex && !day.times[i].after(now);
-            int bg, fg, ring = 0;
+            int fg, ring = 0;
             boolean bold;
-            if (i == day.nowIndex) { bg = Tokens.CURRENT_FILL; fg = Tokens.CURRENT_TEXT; bold = true; }
-            else if (i == day.nextIndex) { bg = prayerTint(i); fg = Tokens.PLASTER_100; ring = Tokens.GOLD_400; bold = true; }
-            else if (past) { bg = blend(prayerTint(i), Tokens.LAPIS_900, 0.45f); fg = Tokens.PLASTER_100; bold = false; }
-            else { bg = prayerTint(i); fg = Tokens.PLASTER_100; bold = false; }
+            // Build-11's paint: the current prayer keeps its plaster card; every other card wears its
+            // prayer's gradient (a past prayer dimmed toward the ground, as the flat tint was), and the
+            // prayer's glyph stands at the card's end side in the text's own colour.
             GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(Ui.px(Tokens.RADIUS_CELL));
-            g.setColor(bg);
+            g.setCornerRadius(Ui.px(20));
+            int glyphColor;
+            if (i == day.nowIndex) {
+                fg = Tokens.CURRENT_TEXT;
+                bold = true;
+                g.setColor(Tokens.CURRENT_FILL);
+                glyphColor = (0x59 << 24) | (Tokens.CURRENT_TEXT & 0xFFFFFF);
+            } else {
+                fg = Tokens.PLASTER_100;
+                bold = i == day.nextIndex;
+                if (bold) ring = Tokens.GOLD_400;
+                int[] pair = prayerGrad(i);
+                int top = pair[0], bottom = pair[1];
+                if (past) {
+                    top = blend(top, Tokens.LAPIS_900, 0.45f);
+                    bottom = blend(bottom, Tokens.LAPIS_900, 0.45f);
+                }
+                g.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+                g.setColors(new int[] {top, bottom});
+                glyphColor = ((past ? 0x73 : 0xE6) << 24) | (Tokens.PLASTER_100 & 0xFFFFFF);
+            }
             if (ring != 0) g.setStroke(Ui.ipx(3), ring);
-            cell[i].setBackground(g);
+            cell[i].setBackground(new GlyphBg(g, PRAYER_GLYPHS[i], glyphColor, 0.52f, GlyphBg.END_CENTRE, rtl));
             cellTag[i].setText(tag);
             cellName[i].setText(names[i]);
             // English 12-hour ("12:41 PM") is too wide for a cell at 34px; Arabic's ص/م is narrow enough.

@@ -7,6 +7,8 @@ import android.graphics.Paint;
 import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.view.animation.Interpolator;
 import android.view.animation.PathInterpolator;
 
@@ -32,10 +34,32 @@ final class Ui {
      * spokes) in gold-400 at 7%, repeated. Drawn once into a bitmap, so it costs nothing per frame.
      */
     static Drawable starLattice(Context c) {
+        return lattice(c, true);
+    }
+
+    /** The same lattice with no ground under it, to lay over Home's gradient. */
+    static Drawable starPattern(Context c) {
+        return lattice(c, false);
+    }
+
+    /**
+     * Home's ground (build-11, Mo's approved drawing): a smooth wash of deep indigo at the top melting
+     * into teal at the bottom, with the star lattice laid faintly over it. Every stop stays dark enough
+     * that the header's plaster and mist lines keep their contrast (9:1 and 5:1 or better). At night the
+     * same wash, nearly put out. A gradient and a tiled pattern: no bitmap the size of the screen.
+     */
+    static Drawable homeGround(Context c) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            Tokens.night ? new int[] {0xFF0B0B14, 0xFF08101F, 0xFF051615}
+                         : new int[] {0xFF1E2A5E, 0xFF123058, 0xFF073F42});
+        return new LayerDrawable(new Drawable[] {g, starPattern(c)});
+    }
+
+    private static Drawable lattice(Context c, boolean ground) {
         int s = Math.max(1, ipx(96));
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
-        cv.drawColor(Tokens.LAPIS_900);
+        if (ground) cv.drawColor(Tokens.LAPIS_900);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(px(1.5f));

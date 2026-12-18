@@ -594,10 +594,10 @@ final class Text {
     /** The hourly pill on a dry day that is not today. */
     String noRainDay() { return ar ? "لا مطر" : "No rain"; }
 
-    /** Home's world clocks, west to east: Cairo, Riyadh, Dubai, Perth. */
+    /** Home's world clocks, west to east: Cairo, Madinah, Amman, Dubai, Perth. */
     String[] worldNames() {
-        return ar ? new String[] {"القاهرة", "الرياض", "دبي", "بيرث"}
-                  : new String[] {"Cairo", "Riyadh", "Dubai", "Perth"};
+        return ar ? new String[] {"القاهرة", "المدينة", "عمّان", "دبي", "بيرث"}
+                  : new String[] {"Cairo", "Madinah", "Amman", "Dubai", "Perth"};
     }
 
     /** The important-dates line: the next occasion and its countdown ("Eid · in 12 days", "… · today"). */
