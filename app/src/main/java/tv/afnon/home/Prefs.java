@@ -339,6 +339,7 @@ final class Prefs {
         // Oceania
         new City("sydney", "سيدني", "Sydney", "أستراليا", "Australia", -33.8688, 151.2093, MWL),
         new City("melbourne", "ملبورن", "Melbourne", "أستراليا", "Australia", -37.8136, 144.9631, MWL),
+        new City("brisbane", "بريزبن", "Brisbane", "أستراليا", "Australia", -27.7335, 152.9971, MWL),
         new City("auckland", "أوكلاند", "Auckland", "نيوزيلندا", "New Zealand", -36.8485, 174.7633, MWL),
     };
 
