@@ -16,11 +16,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Home's weather (Settings → Display → Today's weather), from Open-Meteo (no key): the strip beside the clock
- * (the current temperature, today's rain chance and the hours today's rain runs), and the week bar along the
- * courtyard's bottom (seven days: each day's rain chance and amount, and its warmest and coldest). Fetched at
- * most once every three hours and cached in the settings; offline it fails silently and the last reading
- * stays on screen.
+ * Home's weather (Settings → Display → Today's weather), from Open-Meteo (no key): the current temperature
+ * and today's rain chance in the week panel's header, the seven-day panel (each day's rain chance and amount,
+ * and its warmest and coldest), and today's hourly strip (each hour's temperature and rain chance, and the
+ * hours today's rain runs). Fetched at most once every three hours and cached in the settings — except that a
+ * cache with no week in it (an older build's, or a first run) is fetched again at once, so the panel never
+ * waits out the three hours for its first week. Offline it fails silently and the last reading stays on screen.
  *
  * <p>The feed is a single method ({@link #forecastUrl}) answering in Open-Meteo's JSON shape, so a Bureau of
  * Meteorology feed can take its place later by being read into the same shape; Open-Meteo is the source that
@@ -51,6 +52,17 @@ final class Weather {
             this.min = min;
             this.prob = prob;
             this.mm = mm;
+        }
+    }
+
+    /** One hour of today's strip. prob is -1 when the feed gave no chance for that hour. */
+    static final class Hour {
+        final int hour, temp, prob;
+
+        Hour(int hour, int temp, int prob) {
+            this.hour = hour;
+            this.temp = temp;
+            this.prob = prob;
         }
     }
 
@@ -86,6 +98,23 @@ final class Weather {
         return out.isEmpty() ? null : out;
     }
 
+    /** Today's cached hours (0–23, in order), or null before the first successful fetch that brought them. */
+    static List<Hour> hours(Context c) {
+        String saved = Prefs.of(c).getString("wx_hours", null);
+        if (saved == null) return null;
+        List<Hour> out = new ArrayList<>();
+        for (String row : saved.split(";")) {
+            String[] f = row.split("\\|");
+            if (f.length != 3) continue;
+            try {
+                out.add(new Hour(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2])));
+            } catch (NumberFormatException ignored) {
+                // A half-written cache entry: skip the hour rather than the day.
+            }
+        }
+        return out.isEmpty() ? null : out;
+    }
+
     /** The hour today's rain starts (0–23), or -1 when no hour today is rainy (see {@link #RAIN_PROBABILITY}). */
     static int rainFrom(Context c) {
         return Prefs.of(c).getInt("wx_rain_from", -1);
@@ -96,11 +125,16 @@ final class Weather {
         return Prefs.of(c).getInt("wx_rain_to", -1);
     }
 
-    /** Starts a fetch when the cache is stale; a no-op while one runs or the strip is off. */
+    /**
+     * Starts a fetch when the cache is stale, or at once when it holds no week (or no hours) yet — an older
+     * build's cache, or a first run: the panel must not wait out the three hours for its first week.
+     * A no-op while one runs or the weather is off.
+     */
     static void refresh(Context c) {
         if (!Prefs.weather(c) || fetching) return;
         SharedPreferences p = Prefs.of(c);
-        if (System.currentTimeMillis() - p.getLong("wx_at", 0) < CACHE_MS) return;
+        boolean fresh = System.currentTimeMillis() - p.getLong("wx_at", 0) < CACHE_MS;
+        if (fresh && p.contains("wx_week") && p.contains("wx_hours")) return;
         fetching = true;
         Context app = c.getApplicationContext();
         new Thread(() -> {
@@ -117,7 +151,7 @@ final class Weather {
         return String.format(Locale.ROOT,
             "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
                 + "&current=temperature_2m"
-                + "&hourly=precipitation_probability,precipitation"
+                + "&hourly=temperature_2m,precipitation_probability,precipitation"
                 + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum"
                 + "&forecast_days=7&timezone=auto",
             city.lat, city.lng);
@@ -158,16 +192,46 @@ final class Weather {
                 }
                 edit.putInt("wx_rain", rain);
                 edit.putString("wx_week", week.toString());
-                int[] window = rainWindow(json.optJSONObject("hourly"), dates.getString(0));
+                JSONObject hourly = json.optJSONObject("hourly");
+                int[] window = rainWindow(hourly, dates.getString(0));
                 edit.putInt("wx_rain_from", window[0]);
                 edit.putInt("wx_rain_to", window[1]);
+                edit.putString("wx_hours", hours(hourly, dates.getString(0)));
                 edit.putLong("wx_at", System.currentTimeMillis()).apply();
             } finally {
                 conn.disconnect();
             }
         } catch (Exception e) {
             // Offline or a bad answer: try again in 15 minutes, and keep any older reading on screen.
-            if (!has(c)) p.edit().putLong("wx_at", System.currentTimeMillis() - CACHE_MS + 900_000L).apply();
+            if (!has(c) || week(c) == null || hours(c) == null) {
+                p.edit().putLong("wx_at", System.currentTimeMillis() - CACHE_MS + 900_000L).apply();
+            }
+        }
+    }
+
+    /**
+     * Today's hours for the strip, cached as "hour|temperature|chance" rows: every hour the feed gives for
+     * today (its times are the city's own, "2026-12-19T14:00"), or null when it gave none.
+     */
+    private static String hours(JSONObject hourly, String today) {
+        try {
+            if (hourly == null) return null;
+            JSONArray times = hourly.optJSONArray("time");
+            JSONArray temps = hourly.optJSONArray("temperature_2m");
+            JSONArray probs = hourly.optJSONArray("precipitation_probability");
+            if (times == null || temps == null) return null;
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < times.length() && i < temps.length(); i++) {
+                String at = times.optString(i, "");
+                if (!at.startsWith(today) || at.length() < 13 || temps.isNull(i)) continue;
+                int prob = probs != null && i < probs.length() && !probs.isNull(i) ? probs.getInt(i) : -1;
+                if (out.length() > 0) out.append(';');
+                out.append(String.format(Locale.ROOT, "%d|%d|%d",
+                    Integer.parseInt(at.substring(11, 13)), Math.round(temps.getDouble(i)), prob));
+            }
+            return out.length() == 0 ? null : out.toString();
+        } catch (Exception e) {
+            return null;
         }
     }
 

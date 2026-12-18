@@ -570,6 +570,37 @@ final class Text {
         return h + " " + ampm(hour % 24 < 12);
     }
 
+    /** One hour of Home's hourly strip ("3 PM"); the strip applies d(). */
+    String hourName(int hour, boolean h24) { return hourLabel(hour, h24); }
+
+    /** The week panel's title for the place the forecast is for ("Greenbank Weather — This Week"). */
+    String weekTitle(String place) { return ar ? "طقس " + place + " — هذا الأسبوع" : place + " Weather — This Week"; }
+
+    /** The hourly strip's label ("Today — Hourly"). */
+    String hourlyTitle() { return ar ? "اليوم — بالساعة" : "Today — Hourly"; }
+
+    /** "Rain starts 3 PM — stops 6 PM": the pill over Home's hourly strip. Digits are the caller's. */
+    String rainStartsStops(int from, int to, boolean h24) {
+        return ar ? "المطر يبدأ " + hourLabel(from, h24) + " — ويقف " + hourLabel(to, h24)
+                  : "Rain starts " + hourLabel(from, h24) + " — stops " + hourLabel(to, h24);
+    }
+
+    /** The hourly pill on a dry day. */
+    String noRainToday() { return ar ? "لا مطر اليوم" : "No rain today"; }
+
+    /** Home's world clocks, west to east: Cairo, Riyadh, Dubai, Perth. */
+    String[] worldNames() {
+        return ar ? new String[] {"القاهرة", "الرياض", "دبي", "بيرث"}
+                  : new String[] {"Cairo", "Riyadh", "Dubai", "Perth"};
+    }
+
+    /** The important-dates line: the next occasion and its countdown ("Eid · in 12 days", "… · today"). */
+    String occasion(String name, int days) {
+        if (days <= 0) return name + (ar ? " · اليوم" : " · today");
+        if (days == 1) return name + (ar ? " · بكرة" : " · tomorrow");
+        return name + (ar ? " · بعد " + days + " يوم" : " · in " + days + " days");
+    }
+
     String kahfRow() { return ar ? "سورة الكهف صباح الجمعة" : "Surat al-Kahf on Friday morning"; }
     String kahfHelp() {
         return ar ? "تُشغَّل وحدها كل جمعة 8 صباحًا ولو كان التلفاز مطفأً، بصوت هادئ ثم يعود الصوت كما كان"

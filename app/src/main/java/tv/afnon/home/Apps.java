@@ -35,11 +35,13 @@ final class Apps {
         "com.google.android.youtube.tvmusic", "com.android.vending", "com.tcl.ui_mediaCenter",
         "com.alphainventor.filemanager", "com.sami.salaty_tv"};
     /**
-     * Never listed: this launcher, the previous one, the TV's own input/Live TV plumbing, and TCL's remote pairing
-     * service, whose launcher entry is only a test screen ("TCL_BT_RCU_Service").
+     * Never listed: this launcher, the previous one, and TCL's remote pairing service, whose launcher entry is
+     * only a test screen ("TCL_BT_RCU_Service"). The TV's live-TV apps are NOT hidden: com.tcl.tv ("TV") and
+     * com.tcl.channelplus ("Live TV") are real apps the family opens, and hiding them once cost the saved
+     * favourite its slot on Home. A saved favourite is never hidden anyway (see {@link #installed}).
      */
     private static final Set<String> HIDDEN = new HashSet<>(Arrays.asList(
-        "tv.afnon.home", "com.gathin.tvhome", "com.tcl.suspension", "com.tcl.tv", "com.tcl.tcl_bt_rcu_service"));
+        "tv.afnon.home", "com.gathin.tvhome", "com.tcl.suspension", "com.tcl.tcl_bt_rcu_service"));
 
     private static final Map<String, String> AR_NAMES = new HashMap<>();
     private static final Map<String, String> EN_NAMES = new HashMap<>();
@@ -58,22 +60,31 @@ final class Apps {
     }
 
     private static List<String> cached;
+    private static String cachedKey;
     private static long cachedAt;
 
     /** Drops the cached app list, after an install or uninstall. */
-    static void forget() { cached = null; }
+    static void forget() { cached = null; cachedKey = null; }
 
     /**
      * Every app that has a TV or a phone-style launcher entry, one per package, not hidden. Cached for two
-     * seconds: one screen build asks several times, and each query is slow on this TV.
+     * seconds: one screen build asks several times, and each query is slow on this TV. The cache is keyed by
+     * the saved favourites: a list built before the favourites changed is never served after they change —
+     * that staleness once kept a newly saved favourite off Home and another app took its slot.
      *
      * A phone-style entry alone does not count for a preinstalled, never-updated system app, unless Afnon knows it
      * by name or it is a saved favourite: on a Xiaomi MiTV-MOOQ0 those are Clock, MediaTek's Netflix watcher and a
      * vendor disclaimer screen, which showed up on Home as "com.mediatek.tv.serv…". Sideloaded phone apps still count.
+     *
+     * Whatever the filters say, every saved favourite that is actually installed is in the list: a favourite is
+     * an explicit choice, so no hidden-set entry, stock-app rule or stale cache may drop it (Afnon itself
+     * excepted). That is what guarantees Home's row shows the saved favourites, in order, with no other app
+     * silently taking a missing one's place.
      */
     static synchronized List<String> installed(Context c) {
         long now = android.os.SystemClock.uptimeMillis();
-        if (cached != null && now - cachedAt < 2000) return new ArrayList<>(cached);
+        String key = TextUtils.join(",", favourites(c));
+        if (cached != null && key.equals(cachedKey) && now - cachedAt < 2000) return new ArrayList<>(cached);
         PackageManager pm = c.getPackageManager();
         Set<String> found = new LinkedHashSet<>();
         Set<String> known = null;
@@ -94,7 +105,17 @@ final class Apps {
             }
             found.add(p);
         }
+        for (String p : favourites(c)) {
+            if ("tv.afnon.home".equals(p) || found.contains(p)) continue;
+            try {
+                pm.getApplicationInfo(p, 0);
+                found.add(p);
+            } catch (PackageManager.NameNotFoundException ignored) {
+                // Not installed after all: it stays a saved favourite and comes back with a reinstall.
+            }
+        }
         cached = new ArrayList<>(found);
+        cachedKey = key;
         cachedAt = now;
         return new ArrayList<>(cached);
     }

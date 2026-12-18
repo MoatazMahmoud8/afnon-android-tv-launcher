@@ -48,12 +48,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Afnon Home: the mihrab arch on the start side, the courtyard (clock, prayer strip, apps) beside it. */
+/** Afnon Home (build-8's colourful layout): the clock and the big date block, the world clocks and the
+ * header pills, the prayer cards in their own colours, the week weather panel with today's hours, and the
+ * apps — full width, no arch, no wordmark. */
 public class MainActivity extends Screen {
 
-    // Focus nodes, in the order of design/FocusMap.dc.html.
-    // Section labels sit 10px above the design (478 / 722) so the focus ring and 1.06 scale never touch them.
-    private static final int LABEL_ABOVE_FAV = 468, LABEL_ABOVE_MORE = 712;
+    // The full-width stack's geometry: side margin and content width, in design px.
+    private static final float MX = 64, CW = 1792;
+    /** The world clocks at the header's end, west to east (Text.worldNames has the labels). */
+    private static final String[] WORLD_ZONES = {"Africa/Cairo", "Asia/Riyadh", "Asia/Dubai", "Australia/Perth"};
+    // The prayer cards' colours: each prayer its own, deep enough for plaster text (4.5:1 or better).
+    private static final int[] PRAYER_TINTS = {0xFF6D4BD8, 0xFF2470C2, 0xFF0E7C86, 0xFF2E7D32, 0xFFA84E0C, 0xFFB83A6E};
+    private static final int[] PRAYER_TINTS_NIGHT = {0xFF46348C, 0xFF1A4E85, 0xFF0A525B, 0xFF1E5221, 0xFF753607, 0xFF7C2647};
 
     private static final int ARCH = 0, WIFI = 1, SETTINGS = 2, F0 = 3, M0 = 7, ALL = 12, RADIO = 13, NIGHT = 14, INPUTS = 15,
         STARS = 16, NODES = 17;
@@ -63,11 +69,17 @@ public class MainActivity extends Screen {
     private final View[] cell = new View[6];
     private final String[] nodeLabel = new String[NODES];
 
-    private TextView clock, gdate, hdate, wifiName, weather;
+    private TextView clock, date1, date2, wifiName, weather, datesLine, rainPill, nextText;
     private LinearLayout hints;
-    /** The week weather bar (Weather) along the courtyard's bottom: seven day cells, filled by renderMinute. */
-    private LinearLayout weekBar;
-    private final TextView[] wxLine1 = new TextView[7], wxLine2 = new TextView[7];
+    /** The week panel's day cards and today's hourly blocks, filled by renderMinute. */
+    private final TextView[] wxName = new TextView[7], wxTemps = new TextView[7],
+        wxRain = new TextView[7], wxMm = new TextView[7];
+    private final View[] wxCard = new View[7];
+    private final TextView[] hrHour = new TextView[12], hrBody = new TextView[12];
+    private final View[] hrBlock = new View[12];
+    private final TextView[] worldTime = new TextView[4];
+    /** The next prayer's line: composed in renderMinute, counted down every second in render. */
+    private String nextLabel = "", nextName = "", nextSub = "", nextSub2 = "";
     private PrayerDay day;
     private long lastMinute = -1;
     private int lastFav = F0;
@@ -232,35 +244,32 @@ public class MainActivity extends Screen {
         }
         sameApps = false;
         inputsPanel = null;
-        buildArch(488, 26, 12, Tokens.GOLD_200, 8);
-
-        nodes[ARCH] = archButton();
-        nodes[STARS] = starsButton();
-
-        // Courtyard: clock and dates, then Radio, Wi-Fi, Inputs, night mode and Settings at the end side.
-        LinearLayout when = new LinearLayout(this);
-        when.setOrientation(LinearLayout.VERTICAL);
+        // The stack itself. Header: the clock and the two big date lines at the start side; the world
+        // clocks, the round header buttons and the Radio and Wi-Fi pills at the end side.
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.VERTICAL);
         clock = text(numbers, 96, Tokens.PLASTER_100);
         clock.setIncludeFontPadding(false);
         clock.setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
         clock.setFontFeatureSettings("tnum");
-        // Under the clock the Hijri date (with the city) first, then the Gregorian, smaller and in mist.
-        hdate = text(ui400, 26, Tokens.PLASTER_100);
-        gdate = text(ui400, 24, Tokens.MIST_400);
-        weather = text(ui400, 24, Tokens.GOLD_200);
-        when.addView(clock);
-        when.addView(hdate);
-        when.addView(gdate);
-        when.addView(weather);
-        ((LinearLayout.LayoutParams) hdate.getLayoutParams()).topMargin = Ui.ipx(6);
-        ((LinearLayout.LayoutParams) gdate.getLayoutParams()).topMargin = Ui.ipx(6);
-        ((LinearLayout.LayoutParams) weather.getLayoutParams()).topMargin = Ui.ipx(6);
+        // One date block, big enough to read from the couch and never shrunk to fit: the Gregorian date in
+        // big white — its weekday is always the Gregorian day's own — and the Hijri date in big gold under
+        // it, with the city. (Build-7 stacked the Hijri first with its own weekday, which turns at Maghrib:
+        // on a Friday evening it read "Saturday", and Mo read the pair as the date written twice.)
+        date1 = text(ui600, 48, Tokens.PLASTER_100);
+        date2 = text(ui600, 44, Tokens.GOLD_400);
+        head.addView(clock);
+        head.addView(date1);
+        head.addView(date2);
+        ((LinearLayout.LayoutParams) date1.getLayoutParams()).topMargin = Ui.ipx(10);
+        ((LinearLayout.LayoutParams) date2.getLayoutParams()).topMargin = Ui.ipx(8);
         lineHeight(clock, 1f);
-        when.setClipChildren(false);
-        place(when, Tokens.COURT_X, 56, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        head.setClipChildren(false);
+        place(head, MX, 28, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
-        // Radio and Wi-Fi side by side, ending 20px before the Inputs button (or the night button, on a TV without
-        // inputs); then the night button and Settings, 20px apart.
+        buildWorldChip();
+
+        // Radio and Wi-Fi side by side under the world clocks; then the night button and Settings.
         nodes[INPUTS] = inputsButton();
         nodes[RADIO] = radioPill();
         nodes[WIFI] = wifiPill();
@@ -272,21 +281,22 @@ public class MainActivity extends Screen {
         wlp.setMarginStart(Ui.ipx(20 - 2 * reach));
         pills.addView(nodes[WIFI], wlp);
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
-        plp.setMarginEnd(Ui.ipx(1920 - (Tokens.COURT_X + Tokens.COURT_W) + (nodes[INPUTS] != null ? 3 : 2) * (72 + 20) - reach));
-        plp.topMargin = Ui.ipx(56 - reach);
+        plp.setMarginEnd(Ui.ipx(360 - reach));
+        plp.topMargin = Ui.ipx(140 - reach);
         root.addView(pills, plp);
         nodes[NIGHT] = nightButton();
         nodes[SETTINGS] = settingsButton();
 
-        // The prayer strip: information only, never focusable.
-        float cw = (Tokens.COURT_W - 5 * 12) / 6f;
+        // The prayer cards: information only, never focusable. Each prayer has its own colour (renderMinute
+        // paints them); the next prayer carries the gold ring.
+        float cw = (CW - 5 * 14) / 6f;
         for (int i = 0; i < 6; i++) {
             LinearLayout v = new LinearLayout(this);
             v.setOrientation(LinearLayout.VERTICAL);
-            v.setPadding(Ui.ipx(20), Ui.ipx(16), Ui.ipx(20), Ui.ipx(16));
-            cellTag[i] = text(ui400, 20, Tokens.PLASTER_100);
-            cellName[i] = text(ui400, 26, Tokens.PLASTER_100);
-            cellTime[i] = text(ui400, 34, Tokens.PLASTER_100);
+            v.setPadding(Ui.ipx(20), Ui.ipx(14), Ui.ipx(20), Ui.ipx(14));
+            cellTag[i] = text(ui400, 19, Tokens.PLASTER_100);
+            cellName[i] = text(ui400, 28, Tokens.PLASTER_100);
+            cellTime[i] = text(ui400, 40, Tokens.PLASTER_100);
             cellTime[i].setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
             cellTime[i].setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             cellTime[i].setFontFeatureSettings("tnum");
@@ -298,58 +308,41 @@ public class MainActivity extends Screen {
             lineHeight(cellTime[i], 1.1f);
             v.setClipChildren(false);
             cell[i] = v;
-            place(v, Tokens.COURT_X + i * (cw + 12), 290, cw, 146);
+            place(v, MX + i * (cw + 14), 262, cw, 134);
         }
+
+        // The next-prayer line — the countdown the arch used to carry — with the Today & Qibla and Prayer
+        // stars pills at its end.
+        nextText = text(ui500, 27, Tokens.PLASTER_100);
+        nextText.setSingleLine(true);
+        nextText.setGravity(Gravity.CENTER_VERTICAL);
+        place(nextText, MX, 424, 1136, 32);
+        nodes[ARCH] = archButton();
+        nodes[STARS] = starsButton();
+
+        buildWeatherPanel();
 
         TextView fav = caps(text(ui400, 22, Tokens.MIST_400));
         fav.setText(t.fav());
-        place(fav, Tokens.COURT_X, LABEL_ABOVE_FAV, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        float fw = (Tokens.COURT_W - 3 * 24) / 4f;
-        for (int i = 0; i < 4; i++) {
-            nodes[F0 + i] = favouriteTile(i < favApps.size() ? favApps.get(i) : null, F0 + i, Tokens.COURT_X + i * (fw + 24), 520, fw);
-        }
-
-        TextView more = caps(text(ui400, 22, Tokens.MIST_400));
-        more.setText(t.more());
-        place(more, Tokens.COURT_X, LABEL_ABOVE_MORE, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        float mw = (Tokens.COURT_W - 5 * 20) / 6f;
-        for (int i = 0; i < 5; i++) {
-            nodes[M0 + i] = moreTile(i < moreApps.size() ? moreApps.get(i) : null, M0 + i, Tokens.COURT_X + i * (mw + 20), 764, mw);
-        }
-        nodes[ALL] = allAppsTile(Tokens.COURT_X + 5 * (mw + 20), 764, mw);
-
+        place(fav, MX, 824, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hints = new LinearLayout(this);
         hints.setOrientation(LinearLayout.HORIZONTAL);
-        place(hints, Tokens.COURT_X, 962, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-
-        // The week weather bar (Weather): seven days along the courtyard's bottom — each day's name, its
-        // warmest and coldest, and its rain — filled in by renderMinute from the cached forecast, and hidden
-        // until the first fetch lands. Information only, like the prayer strip: never focusable.
-        weekBar = new LinearLayout(this);
-        weekBar.setOrientation(LinearLayout.HORIZONTAL);
-        weekBar.setPadding(Ui.ipx(10), Ui.ipx(9), Ui.ipx(10), Ui.ipx(9));
-        GradientDrawable weekBg = new GradientDrawable();
-        weekBg.setColor(Tokens.LAPIS_800);
-        weekBg.setCornerRadius(Ui.px(Tokens.RADIUS_CELL));
-        weekBg.setStroke(Ui.ipx(1), Tokens.LINE_SOFT);
-        weekBar.setBackground(weekBg);
-        weekBar.setVisibility(View.GONE);
-        for (int i = 0; i < 7; i++) {
-            LinearLayout dayCell = new LinearLayout(this);
-            dayCell.setOrientation(LinearLayout.VERTICAL);
-            dayCell.setGravity(Gravity.CENTER_HORIZONTAL);
-            wxLine1[i] = text(ui500, 20, Tokens.PLASTER_100);
-            wxLine2[i] = text(ui400, 19, Tokens.MIST_400);
-            for (TextView v : new TextView[] {wxLine1[i], wxLine2[i]}) {
-                v.setGravity(Gravity.CENTER_HORIZONTAL);
-                v.setSingleLine(true);
-                dayCell.addView(v, new LinearLayout.LayoutParams(-1, -2));
-            }
-            lineHeight(wxLine1[i], 1.15f);
-            lineHeight(wxLine2[i], 1.15f);
-            weekBar.addView(dayCell, new LinearLayout.LayoutParams(Ui.ipx((Tokens.COURT_W - 20) / 7f), -1));
+        FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
+        hlp.setMarginEnd(Ui.ipx(MX));
+        hlp.topMargin = Ui.ipx(824);
+        root.addView(hints, hlp);
+        float fw = (CW - 3 * 24) / 4f;
+        for (int i = 0; i < 4; i++) {
+            nodes[F0 + i] = favouriteTile(i < favApps.size() ? favApps.get(i) : null, F0 + i, MX + i * (fw + 24), 852, fw);
         }
-        place(weekBar, Tokens.COURT_X, 1000, Tokens.COURT_W, 64);
+
+        // The More row as a slim strip under the favourites: every pick still one press away.
+        float mw = (CW - 5 * 20) / 6f;
+        for (int i = 0; i < 5; i++) {
+            nodes[M0 + i] = moreTile(i < moreApps.size() ? moreApps.get(i) : null, M0 + i, MX + i * (mw + 20), 984, mw);
+        }
+        nodes[ALL] = allAppsTile(MX + 5 * (mw + 20), 984, mw);
+
 
         for (int i = 0; i < NODES; i++) {
             final int n = i;
@@ -365,8 +358,228 @@ public class MainActivity extends Screen {
         nodes[ARCH].requestFocus();
     }
 
+    /** The world clocks at the header's end: Cairo, Riyadh, Dubai and Perth, each name over its time. */
+    private void buildWorldChip() {
+        LinearLayout chip = new LinearLayout(this);
+        chip.setOrientation(LinearLayout.HORIZONTAL);
+        chip.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Tokens.LAPIS_800);
+        bg.setCornerRadius(Ui.px(24));
+        bg.setStroke(Ui.ipx(1), Tokens.LINE_SOFT);
+        chip.setBackground(bg);
+        String[] names = t.worldNames();
+        for (int i = 0; i < 4; i++) {
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.CENTER_HORIZONTAL);
+            TextView name = text(ui400, 20, Tokens.MIST_400);
+            name.setText(names[i]);
+            name.setGravity(Gravity.CENTER_HORIZONTAL);
+            name.setSingleLine(true);
+            worldTime[i] = text(numbers, 30, Tokens.PLASTER_100);
+            worldTime[i].setGravity(Gravity.CENTER_HORIZONTAL);
+            worldTime[i].setFontFeatureSettings("tnum");
+            col.addView(name);
+            col.addView(worldTime[i]);
+            chip.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
+        }
+        place(chip, 940, 40, 620, 84);
+    }
+
+    /**
+     * The week weather panel: its header (the title, the current reading, and the important-dates line at the
+     * end), seven day cards tinted by their weather, and today's hourly strip with the rain pill beside its
+     * label. Information only, like the prayer cards: never focusable. Filled by renderMinute from Weather's
+     * cache, with dashes until the first fetch lands.
+     */
+    private void buildWeatherPanel() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(Ui.ipx(20), Ui.ipx(16), Ui.ipx(20), Ui.ipx(12));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Tokens.LAPIS_800);
+        bg.setCornerRadius(Ui.px(Tokens.RADIUS_PANEL));
+        bg.setStroke(Ui.ipx(1), Tokens.LINE_SOFT);
+        panel.setBackground(bg);
+        panel.setClipChildren(false);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = text(ui600, 29, Tokens.PLASTER_100);
+        title.setText(t.weekTitle(weatherPlace()));
+        title.setSingleLine(true);
+        header.addView(title);
+        weather = text(ui500, 24, Tokens.GOLD_200);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-2, -2);
+        wlp.setMarginStart(Ui.ipx(22));
+        header.addView(weather, wlp);
+        header.addView(new View(this), new LinearLayout.LayoutParams(0, -2, 1));
+        datesLine = text(ui500, 24, Tokens.GOLD_200);
+        datesLine.setSingleLine(true);
+        header.addView(datesLine);
+        panel.addView(header, new LinearLayout.LayoutParams(-1, 36));
+
+        LinearLayout cards = new LinearLayout(this);
+        cards.setClipChildren(false);
+        for (int i = 0; i < 7; i++) {
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setGravity(Gravity.CENTER_VERTICAL | Gravity.CENTER_HORIZONTAL);
+            card.setPadding(Ui.ipx(10), Ui.ipx(12), Ui.ipx(10), Ui.ipx(10));
+            wxName[i] = text(ui600, 23, Tokens.PLASTER_100);
+            wxTemps[i] = text(numbers, 35, Tokens.PLASTER_100);
+            wxRain[i] = text(ui400, 21, Tokens.PLASTER_100);
+            wxMm[i] = text(ui400, 21, Tokens.PLASTER_100);
+            for (TextView v : new TextView[] {wxName[i], wxTemps[i], wxRain[i], wxMm[i]}) {
+                v.setGravity(Gravity.CENTER_HORIZONTAL);
+                v.setSingleLine(true);
+                card.addView(v, new LinearLayout.LayoutParams(-1, -2));
+            }
+            lineHeight(wxTemps[i], 1.15f);
+            wxCard[i] = card;
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -1, 1);
+            if (i > 0) clp.setMarginStart(Ui.ipx(12));
+            cards.addView(card, clp);
+        }
+        LinearLayout.LayoutParams cardsLp = new LinearLayout.LayoutParams(-1, Ui.ipx(160));
+        cardsLp.topMargin = Ui.ipx(12);
+        panel.addView(cards, cardsLp);
+
+        LinearLayout labelRow = new LinearLayout(this);
+        labelRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView hourly = caps(text(ui400, 20, Tokens.MIST_400));
+        hourly.setText(t.hourlyTitle());
+        labelRow.addView(hourly);
+        rainPill = text(ui500, 21, 0xFFFFFFFF);
+        rainPill.setSingleLine(true);
+        rainPill.setPadding(Ui.ipx(18), Ui.ipx(3), Ui.ipx(18), Ui.ipx(3));
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
+        rlp.setMarginStart(Ui.ipx(20));
+        labelRow.addView(rainPill, rlp);
+        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(-1, 26);
+        labelLp.topMargin = Ui.ipx(10);
+        panel.addView(labelRow, labelLp);
+
+        LinearLayout cols = new LinearLayout(this);
+        cols.setClipChildren(false);
+        for (int i = 0; i < 12; i++) {
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.CENTER_VERTICAL | Gravity.CENTER_HORIZONTAL);
+            col.setPadding(Ui.ipx(4), Ui.ipx(5), Ui.ipx(4), Ui.ipx(4));
+            hrHour[i] = text(ui400, 17, Tokens.MIST_400);
+            hrBody[i] = text(ui500, 20, Tokens.PLASTER_100);
+            for (TextView v : new TextView[] {hrHour[i], hrBody[i]}) {
+                v.setGravity(Gravity.CENTER_HORIZONTAL);
+                v.setSingleLine(true);
+                col.addView(v, new LinearLayout.LayoutParams(-1, -2));
+            }
+            hrBlock[i] = col;
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -1, 1);
+            if (i > 0) clp.setMarginStart(Ui.ipx(8));
+            cols.addView(col, clp);
+        }
+        LinearLayout.LayoutParams colsLp = new LinearLayout.LayoutParams(-1, Ui.ipx(48));
+        colsLp.topMargin = Ui.ipx(6);
+        panel.addView(cols, colsLp);
+
+        place(panel, MX, 484, CW, 326);
+    }
+
+    /** The forecast's place: the saved city is Brisbane, and its weather is Greenbank's, where the TV lives. */
+    private String weatherPlace() {
+        if ("brisbane".equals(Prefs.city(this).id)) return t.ar ? "غرينبانك" : "Greenbank";
+        return t.city();
+    }
+
+    /** "Friday · 18 December 2026": the weekday is the Gregorian day's own, never the Hijri day's. */
+    private String gregorianLine(Date now) {
+        Locale loc = t.ar ? Locale.forLanguageTag("ar-EG-u-nu-latn") : Locale.UK;
+        return t.d(new SimpleDateFormat("EEEE \u00b7 d MMMM yyyy", loc).format(now));
+    }
+
+    /** "10 Rajab 1448 AH": the Hijri date without a weekday (the Gregorian line carries the day's name). */
+    private String hijriLine() {
+        return t.d(day.hijriDay + " " + t.hijriMonths()[day.hijriMonth] + " " + day.hijriYear + t.hijriSuffix())
+            + t.sep() + t.city();
+    }
+
+    /** A prayer card's colour (day and night palettes above). */
+    private int prayerTint(int i) {
+        return (Tokens.night ? PRAYER_TINTS_NIGHT : PRAYER_TINTS)[i];
+    }
+
+    /** A weather card's colour by its rain: deep blue for a soaking, blue for rain, slate for a damp day, amber for a dry one. */
+    private int wxTint(int prob, double mm) {
+        boolean night = Tokens.night;
+        if (prob >= 90 || mm >= 10) return night ? 0xFF14335E : 0xFF1A4E96;
+        if (prob >= Weather.RAIN_PROBABILITY || mm >= 1) return night ? 0xFF174A7A : 0xFF2470C2;
+        if (prob >= 30 || mm >= 0.1) return night ? 0xFF2E4361 : 0xFF4A6FA5;
+        return night ? 0xFF5F3F08 : 0xFF9C6B10;
+    }
+
+    private int rainBlue() {
+        return Tokens.night ? 0xFF174A7A : 0xFF2470C2;
+    }
+
+    /** c1 moved toward c2 by frac (0 keeps c1, 1 gives c2): a past prayer's card, dimmed toward the ground. */
+    private static int blend(int c1, int c2, float frac) {
+        int r = (int) (android.graphics.Color.red(c1) + (android.graphics.Color.red(c2) - android.graphics.Color.red(c1)) * frac);
+        int g = (int) (android.graphics.Color.green(c1) + (android.graphics.Color.green(c2) - android.graphics.Color.green(c1)) * frac);
+        int b = (int) (android.graphics.Color.blue(c1) + (android.graphics.Color.blue(c2) - android.graphics.Color.blue(c1)) * frac);
+        return android.graphics.Color.rgb(r, g, b);
+    }
+
+    /**
+     * The next of the saved important dates (the "important_dates" setting: "Name|MM-dd" entries with ";"
+     * between them, recurring every year — birthdays, the first day of school), as a line with its countdown,
+     * or null when the list is empty or unreadable. Nothing shows until dates are saved.
+     */
+    private String nextOccasion(Date now) {
+        String saved = Prefs.of(this).getString("important_dates", "");
+        if (saved == null || saved.trim().isEmpty()) return null;
+        Calendar today = Calendar.getInstance();
+        today.setTime(now);
+        today.set(Calendar.HOUR_OF_DAY, 0);
+        today.set(Calendar.MINUTE, 0);
+        today.set(Calendar.SECOND, 0);
+        today.set(Calendar.MILLISECOND, 0);
+        String best = null;
+        long bestDays = Long.MAX_VALUE;
+        for (String entry : saved.split(";")) {
+            String[] f = entry.split("\\|");
+            if (f.length != 2) continue;
+            String[] md = f[1].trim().split("-");
+            if (md.length != 2) continue;
+            try {
+                Calendar when = (Calendar) today.clone();
+                when.set(Calendar.MONTH, Integer.parseInt(md[0]) - 1);
+                when.set(Calendar.DAY_OF_MONTH, Integer.parseInt(md[1]));
+                if (when.before(today)) when.add(Calendar.YEAR, 1);
+                long days = (when.getTimeInMillis() - today.getTimeInMillis()) / 86_400_000L;
+                if (days < bestDays) {
+                    bestDays = days;
+                    best = t.occasion(f[0].trim(), (int) days);
+                }
+            } catch (NumberFormatException ignored) {
+                // A bad entry: skip it, not the list.
+            }
+        }
+        return best;
+    }
+
+    /** The next-prayer line, counted down every second: label, name, the time left, and when the adhan is. */
+    private void updateNext(Date now) {
+        if (day == null || nextText == null) return;
+        long left = secondsUntil(day.nextTime, now);
+        String line = nextLabel + " " + nextName + t.sep() + duration(left, true) + t.sep() + nextSub;
+        if (!nextSub2.isEmpty()) line += t.sep() + nextSub2;
+        nextText.setText(t.d(line));
+    }
+
     private View archButton() {
-        FocusTile b = new FocusTile(this, 36);
+        FocusTile b = new FocusTile(this, 28);
         b.setRest(0, Tokens.GOLD_400_60, 2);
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER);
@@ -385,7 +598,7 @@ public class MainActivity extends Screen {
         });
         b.setOnClickListener(v -> startActivity(new Intent(this, PrayerDayActivity.class)));
         nodeLabel[ARCH] = t.today();
-        placeTile(b, 176, 904, 440, 72);
+        placeTile(b, 1216, 412, 360, 56);
         return b;
     }
 
@@ -411,7 +624,7 @@ public class MainActivity extends Screen {
         });
         b.setOnClickListener(v -> startActivity(new Intent(this, KidsStarsActivity.class)));
         nodeLabel[STARS] = t.starsRow();
-        placeTile(b, 648, 900, 300, 64);
+        placeTile(b, 1592, 412, 264, 56);
         return b;
     }
 
@@ -449,7 +662,7 @@ public class MainActivity extends Screen {
         b.setLook(f -> gear.setColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
         b.setOnClickListener(v -> startSafely(new Intent(this, SettingsActivity.class)));
         nodeLabel[SETTINGS] = t.settings();
-        placeEnd(b, 1920 - (Tokens.COURT_X + Tokens.COURT_W), 56, 72, 72);
+        placeEnd(b, 64, 44, 72, 72);
         return b;
     }
 
@@ -476,7 +689,7 @@ public class MainActivity extends Screen {
             nodes[NIGHT].requestFocus();
         });
         nodeLabel[NIGHT] = label;
-        placeEnd(b, 1920 - (Tokens.COURT_X + Tokens.COURT_W) + 72 + 20, 56, 72, 72);
+        placeEnd(b, 64 + 72 + 20, 44, 72, 72);
         return b;
     }
 
@@ -500,7 +713,7 @@ public class MainActivity extends Screen {
             else showInputsPanel(Inputs.list(this));
         });
         nodeLabel[INPUTS] = t.inputs();
-        placeEnd(b, 1920 - (Tokens.COURT_X + Tokens.COURT_W) + 2 * (72 + 20), 56, 72, 72);
+        placeEnd(b, 64 + 2 * (72 + 20), 44, 72, 72);
         return b;
     }
 
@@ -525,7 +738,7 @@ public class MainActivity extends Screen {
         b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
         b.setOnClickListener(v -> { if (pkg != null) Apps.launch(this, pkg); });
         nodeLabel[node] = name;
-        placeTile(b, x, y, w, 150);
+        placeTile(b, x, y, w, 120);
         return b;
     }
 
@@ -553,7 +766,7 @@ public class MainActivity extends Screen {
         b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
         b.setOnClickListener(v -> { if (pkg != null) Apps.launch(this, pkg); });
         nodeLabel[node] = name;
-        placeTile(b, x, y, w, 112);
+        placeTile(b, x, y, w, 84);
         return b;
     }
 
@@ -569,7 +782,7 @@ public class MainActivity extends Screen {
         b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
         b.setOnClickListener(v -> startActivity(new Intent(this, AllAppsActivity.class)));
         nodeLabel[ALL] = t.allTitle();
-        placeTile(b, x, y, w, 112);
+        placeTile(b, x, y, w, 84);
         return b;
     }
 
@@ -589,48 +802,99 @@ public class MainActivity extends Screen {
             day = new PrayerDay(this, new Date(now.getTime() + 1000));
             renderMinute(now);
         }
-        renderCountdown(day, now, archFocused);
+        updateNext(now);
     }
 
     private void renderMinute(Date now) {
         readClockFormat();
         clock.setText(displayTime(now, 0.4f));
-        gdate.setText(gregorian(now));
-        hdate.setText(hijri(day) + t.sep() + t.city());
-        // The weather strip: the cached Open-Meteo reading, refreshed in the background (Weather).
+        date1.setText(gregorianLine(now));
+        date2.setText(hijriLine());
+        // The world clocks in the header chip: each city's own time, always 24-hour.
+        SimpleDateFormat world = new SimpleDateFormat("HH:mm", Locale.US);
+        for (int i = 0; i < WORLD_ZONES.length; i++) {
+            world.setTimeZone(java.util.TimeZone.getTimeZone(WORLD_ZONES[i]));
+            worldTime[i].setText(t.d(world.format(now)));
+        }
+        // The weather: the cached Open-Meteo reading, refreshed in the background (Weather).
         Weather.refresh(this);
         boolean showWeather = Prefs.weather(this) && Weather.has(this);
         weather.setVisibility(showWeather ? View.VISIBLE : View.GONE);
-        if (showWeather) {
-            String line = t.weatherLine(Weather.temp(this), Weather.rain(this));
-            int rainFrom = Weather.rainFrom(this), rainTo = Weather.rainTo(this);
-            if (rainFrom >= 0 && rainTo > rainFrom) line += " · " + t.rainWindow(rainFrom, rainTo, h24);
-            weather.setText(t.d(line));
-        }
-        // The week bar: the same cached forecast, seven days along the courtyard's bottom.
+        if (showWeather) weather.setText(t.d(t.weatherLine(Weather.temp(this), Weather.rain(this))));
+        // The week panel: seven days from the same cached forecast, each card in its weather's colour,
+        // today ringed in gold; dashes until the first fetch lands.
         java.util.List<Weather.Day> week = Prefs.weather(this) ? Weather.week(this) : null;
-        weekBar.setVisibility(week == null ? View.GONE : View.VISIBLE);
-        if (week != null) {
-            java.text.SimpleDateFormat dayNames = new java.text.SimpleDateFormat("EEE",
-                t.ar ? java.util.Locale.forLanguageTag("ar-EG-u-nu-latn") : java.util.Locale.UK);
-            java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US);
-            for (int i = 0; i < 7 && i < week.size(); i++) {
-                Weather.Day d = week.get(i);
-                String name = d.date;
+        SimpleDateFormat dayNames = new SimpleDateFormat("EEE",
+            t.ar ? Locale.forLanguageTag("ar-EG-u-nu-latn") : Locale.UK);
+        SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        for (int i = 0; i < 7; i++) {
+            Weather.Day d = week != null && i < week.size() ? week.get(i) : null;
+            String name = "\u2014", temps = "\u2014", rainLine = "", mmLine = "";
+            int tint = Tokens.LAPIS_700;
+            if (d != null) {
+                name = d.date;
                 try {
                     name = dayNames.format(iso.parse(d.date));
                 } catch (java.text.ParseException ignored) {
                     // The cached date as it stands.
                 }
-                wxLine1[i].setText(t.d(name + "  " + d.max + "° / " + d.min + "°"));
-                wxLine1[i].setTextColor(i == 0 ? Tokens.GOLD_400 : Tokens.PLASTER_100);
-                boolean rainy = d.prob >= Weather.RAIN_PROBABILITY || d.mm >= 0.1;
-                String rainLine = d.prob < 0 ? "—"
-                    : d.prob + (t.ar ? "٪" : "%") + (d.mm >= 0.1 ? " · " + mm(d.mm) + (t.ar ? " مم" : " mm") : "");
-                wxLine2[i].setText(t.d(rainLine));
-                wxLine2[i].setTextColor(rainy ? Tokens.GOLD_200 : Tokens.MIST_400);
+                temps = d.max + "\u00b0 / " + d.min + "\u00b0";
+                rainLine = d.prob < 0 ? "\u2014" : (t.ar ? "\u0627\u0644\u0645\u0637\u0631 " : "Rain ") + d.prob + (t.ar ? "\u066a" : "%");
+                if (d.mm >= 0.1) mmLine = mm(d.mm) + (t.ar ? " \u0645\u0645" : " mm");
+                tint = wxTint(d.prob, d.mm);
             }
+            wxName[i].setText(t.d(name));
+            wxName[i].setTextColor(i == 0 && d != null ? Tokens.GOLD_200 : Tokens.PLASTER_100);
+            wxTemps[i].setText(t.d(temps));
+            wxRain[i].setText(t.d(rainLine));
+            wxMm[i].setText(t.d(mmLine));
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(tint);
+            g.setCornerRadius(Ui.px(18));
+            if (i == 0 && d != null) g.setStroke(Ui.ipx(3), Tokens.GOLD_400);
+            wxCard[i].setBackground(g);
         }
+        // Today's hours: twelve blocks from the current hour (never past the day's end), the rainy ones
+        // blue, this hour ringed, and the pill that says when the rain starts and stops.
+        java.util.List<Weather.Hour> hours = Prefs.weather(this) ? Weather.hours(this) : null;
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(now);
+        int nowHour = cal.get(Calendar.HOUR_OF_DAY);
+        int start = Math.min(nowHour, 12);
+        for (int i = 0; i < 12; i++) {
+            Weather.Hour hr = null;
+            if (hours != null) for (Weather.Hour h : hours) if (h.hour == start + i) { hr = h; break; }
+            boolean rainy = hr != null && hr.prob >= Weather.RAIN_PROBABILITY;
+            hrHour[i].setText(hr == null ? "" : t.d(t.hourName(hr.hour, h24)));
+            hrHour[i].setTextColor(rainy ? Tokens.PLASTER_100 : Tokens.MIST_400);
+            hrBody[i].setText(hr == null ? "" : t.d(hr.temp + "\u00b0" + (hr.prob >= 0 ? " \u00b7 " + hr.prob + (t.ar ? "\u066a" : "%") : "")));
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(rainy ? rainBlue() : Tokens.LAPIS_700);
+            g.setCornerRadius(Ui.px(12));
+            if (hr != null && hr.hour == nowHour) g.setStroke(Ui.ipx(2), Tokens.GOLD_400);
+            hrBlock[i].setBackground(g);
+        }
+        int rainFrom = Weather.rainFrom(this), rainTo = Weather.rainTo(this);
+        if (Prefs.weather(this) && rainFrom >= 0 && rainTo > rainFrom) {
+            rainPill.setText(t.d(t.rainStartsStops(rainFrom, rainTo, h24)));
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(rainBlue());
+            g.setCornerRadius(Ui.px(999));
+            rainPill.setBackground(g);
+            rainPill.setTextColor(0xFFFFFFFF);
+        } else if (showWeather) {
+            rainPill.setText(t.d(t.noRainToday()));
+            rainPill.setBackground(null);
+            rainPill.setTextColor(Tokens.MIST_400);
+        } else {
+            rainPill.setText("");
+            rainPill.setBackground(null);
+        }
+        // The important dates: the next occasion from the saved list, or nothing when the list is empty.
+        String occasion = nextOccasion(now);
+        datesLine.setVisibility(occasion == null ? View.GONE : View.VISIBLE);
+        if (occasion != null) datesLine.setText(t.d(occasion));
+
 
         String[] names = t.prayerNames();
         if (day.friday) names[PrayerDay.DHUHR] = t.jumuah();
@@ -647,11 +911,10 @@ public class MainActivity extends Screen {
                 sub = t.prayerNames()[PrayerDay.MAGHRIB] + " " + nextTime + t.sep() + t.city();
             }
         }
-        archLabel.setText(label);
-        archName.setText(name);
-        archSub.setText(t.d(sub));
-        archSub2.setText(t.d(sub2));
-        archSub2.setVisibility(sub2.isEmpty() ? View.GONE : View.VISIBLE);
+        nextLabel = label;
+        nextName = name;
+        nextSub = sub;
+        nextSub2 = sub2;
 
         for (int i = 0; i < 6; i++) {
             String tag = i == day.nowIndex ? t.nowTag() : (i == day.nextIndex ? t.nextTag() : "");
@@ -661,9 +924,9 @@ public class MainActivity extends Screen {
             int bg, fg, ring = 0;
             boolean bold;
             if (i == day.nowIndex) { bg = Tokens.CURRENT_FILL; fg = Tokens.CURRENT_TEXT; bold = true; }
-            else if (i == day.nextIndex) { bg = 0; fg = Tokens.GOLD_400; ring = Tokens.GOLD_400; bold = true; }
-            else if (past) { bg = Tokens.LAPIS_800_60; fg = Tokens.MIST_400; bold = false; }
-            else { bg = Tokens.LAPIS_800; fg = Tokens.PLASTER_100; bold = false; }
+            else if (i == day.nextIndex) { bg = prayerTint(i); fg = Tokens.PLASTER_100; ring = Tokens.GOLD_400; bold = true; }
+            else if (past) { bg = blend(prayerTint(i), Tokens.LAPIS_900, 0.45f); fg = Tokens.PLASTER_100; bold = false; }
+            else { bg = prayerTint(i); fg = Tokens.PLASTER_100; bold = false; }
             GradientDrawable g = new GradientDrawable();
             g.setCornerRadius(Ui.px(Tokens.RADIUS_CELL));
             g.setColor(bg);
@@ -672,7 +935,7 @@ public class MainActivity extends Screen {
             cellTag[i].setText(tag);
             cellName[i].setText(names[i]);
             // English 12-hour ("12:41 PM") is too wide for a cell at 34px; Arabic's ص/م is narrow enough.
-            float timeSize = Ui.px(!h24 && !t.ar ? 30 : 34);
+            float timeSize = Ui.px(!h24 && !t.ar ? 36 : 40);
             if (cellTime[i].getTextSize() != timeSize) {
                 cellTime[i].setTextSize(TypedValue.COMPLEX_UNIT_PX, timeSize);
                 lineHeight(cellTime[i], 1.1f);
@@ -848,8 +1111,8 @@ public class MainActivity extends Screen {
 
         // Hangs from the header, end-aligned with the Settings button, over the dates and the prayer strip.
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Ui.ipx(720), -2, Gravity.TOP | Gravity.END);
-        lp.setMarginEnd(Ui.ipx(1920 - (Tokens.COURT_X + Tokens.COURT_W)));
-        lp.topMargin = Ui.ipx(56 + 72 + 24);
+        lp.setMarginEnd(Ui.ipx(64));
+        lp.topMargin = Ui.ipx(44 + 72 + 24);
         root.addView(radioCard, lp);
         for (View n : nodes) if (n != null) n.setFocusable(false);
         styleRadio();
@@ -1242,10 +1505,10 @@ public class MainActivity extends Screen {
         boolean up = key == KeyEvent.KEYCODE_DPAD_UP, down = key == KeyEvent.KEYCODE_DPAD_DOWN;
         int to = -1;
         switch (from) {
-            case ARCH: to = right ? F0 : up ? RADIO : down ? STARS : -1; break;
-            case STARS: to = left ? ARCH : up ? M0 : -1; break;
-            case RADIO: to = left ? ARCH : right ? WIFI : down ? F0 + 1 : -1; break;
-            case WIFI: to = left ? RADIO : right ? (nodes[INPUTS] != null ? INPUTS : NIGHT) : down ? F0 + 2 : -1; break;
+            case ARCH: to = right ? STARS : up ? RADIO : down ? F0 : -1; break;
+            case STARS: to = left ? ARCH : up ? WIFI : down ? F0 + 1 : -1; break;
+            case RADIO: to = right ? WIFI : down ? ARCH : -1; break;
+            case WIFI: to = left ? RADIO : right ? (nodes[INPUTS] != null ? INPUTS : NIGHT) : down ? STARS : -1; break;
             case INPUTS: to = left ? WIFI : right ? NIGHT : down ? F0 + 3 : -1; break;
             case NIGHT: to = left ? (nodes[INPUTS] != null ? INPUTS : WIFI) : right ? SETTINGS : down ? F0 + 3 : -1; break;
             case SETTINGS: to = left ? NIGHT : down ? F0 + 3 : -1; break;
@@ -1254,14 +1517,14 @@ public class MainActivity extends Screen {
                     int i = from - F0;
                     if (left) to = i == 0 ? ARCH : from - 1;
                     else if (right) to = i == 3 ? -1 : from + 1;
-                    else if (up) to = i == 3 ? SETTINGS : i == 2 ? WIFI : RADIO;
+                    else if (up) to = i == 3 ? STARS : ARCH;
                     else to = M0 + new int[] {0, 1, 3, 4}[i];
                 } else {
                     int i = from - M0;
                     if (left) to = i == 0 ? ARCH : from - 1;
                     else if (right) to = from == ALL ? -1 : from + 1;
                     else if (up) to = lastFav;
-                    else if (down) to = i <= 1 ? STARS : -1;
+                    else to = -1;
                 }
         }
         if (to >= 0 && nodes[to] != null) nodes[to].requestFocus();
