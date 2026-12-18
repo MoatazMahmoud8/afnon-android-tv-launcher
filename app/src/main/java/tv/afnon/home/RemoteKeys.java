@@ -66,6 +66,9 @@ public class RemoteKeys extends AccessibilityService {
         if (watch != null) watch.stop();
         watch = new PrayerWatch(this);
         watch.start();
+        // The standby alarms (AdhanScheduler), (re)armed whenever the service starts: a force-stop or a
+        // settings change can't leave the TV without them.
+        AdhanScheduler.sync(this);
     }
 
     /** The button table: the saved one, else {@link #APP_KEYS}. */

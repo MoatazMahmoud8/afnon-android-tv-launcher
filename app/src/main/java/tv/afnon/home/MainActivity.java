@@ -65,6 +65,9 @@ public class MainActivity extends Screen {
 
     private TextView clock, gdate, hdate, wifiName, weather;
     private LinearLayout hints;
+    /** The week weather bar (Weather) along the courtyard's bottom: seven day cells, filled by renderMinute. */
+    private LinearLayout weekBar;
+    private final TextView[] wxLine1 = new TextView[7], wxLine2 = new TextView[7];
     private PrayerDay day;
     private long lastMinute = -1;
     private int lastFav = F0;
@@ -182,6 +185,7 @@ public class MainActivity extends Screen {
     @Override
     protected void onResume() {
         RemoteKeys.ensureOn(this);
+        AdhanScheduler.sync(this);
         if (!builtApps.equals(appsKey())) build();
         lastMinute = -1;
         updateWifi();
@@ -317,6 +321,35 @@ public class MainActivity extends Screen {
         hints = new LinearLayout(this);
         hints.setOrientation(LinearLayout.HORIZONTAL);
         place(hints, Tokens.COURT_X, 962, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        // The week weather bar (Weather): seven days along the courtyard's bottom — each day's name, its
+        // warmest and coldest, and its rain — filled in by renderMinute from the cached forecast, and hidden
+        // until the first fetch lands. Information only, like the prayer strip: never focusable.
+        weekBar = new LinearLayout(this);
+        weekBar.setOrientation(LinearLayout.HORIZONTAL);
+        weekBar.setPadding(Ui.ipx(10), Ui.ipx(9), Ui.ipx(10), Ui.ipx(9));
+        GradientDrawable weekBg = new GradientDrawable();
+        weekBg.setColor(Tokens.LAPIS_800);
+        weekBg.setCornerRadius(Ui.px(Tokens.RADIUS_CELL));
+        weekBg.setStroke(Ui.ipx(1), Tokens.LINE_SOFT);
+        weekBar.setBackground(weekBg);
+        weekBar.setVisibility(View.GONE);
+        for (int i = 0; i < 7; i++) {
+            LinearLayout dayCell = new LinearLayout(this);
+            dayCell.setOrientation(LinearLayout.VERTICAL);
+            dayCell.setGravity(Gravity.CENTER_HORIZONTAL);
+            wxLine1[i] = text(ui500, 20, Tokens.PLASTER_100);
+            wxLine2[i] = text(ui400, 19, Tokens.MIST_400);
+            for (TextView v : new TextView[] {wxLine1[i], wxLine2[i]}) {
+                v.setGravity(Gravity.CENTER_HORIZONTAL);
+                v.setSingleLine(true);
+                dayCell.addView(v, new LinearLayout.LayoutParams(-1, -2));
+            }
+            lineHeight(wxLine1[i], 1.15f);
+            lineHeight(wxLine2[i], 1.15f);
+            weekBar.addView(dayCell, new LinearLayout.LayoutParams(Ui.ipx((Tokens.COURT_W - 20) / 7f), -1));
+        }
+        place(weekBar, Tokens.COURT_X, 1000, Tokens.COURT_W, 64);
 
         for (int i = 0; i < NODES; i++) {
             final int n = i;
@@ -496,6 +529,11 @@ public class MainActivity extends Screen {
         return b;
     }
 
+    /** A rain amount for the week bar: "4" or "4.5". */
+    private static String mm(double v) {
+        return v == Math.rint(v) ? String.valueOf((int) v) : String.format(Locale.US, "%.1f", v);
+    }
+
     private String appName(String pkg) {
         if (pkg == null) return "";
         if (!names.containsKey(pkg)) names.put(pkg, Apps.name(this, t, pkg));
@@ -563,7 +601,36 @@ public class MainActivity extends Screen {
         Weather.refresh(this);
         boolean showWeather = Prefs.weather(this) && Weather.has(this);
         weather.setVisibility(showWeather ? View.VISIBLE : View.GONE);
-        if (showWeather) weather.setText(t.d(t.weatherLine(Weather.temp(this), Weather.rain(this))));
+        if (showWeather) {
+            String line = t.weatherLine(Weather.temp(this), Weather.rain(this));
+            int rainFrom = Weather.rainFrom(this), rainTo = Weather.rainTo(this);
+            if (rainFrom >= 0 && rainTo > rainFrom) line += " · " + t.rainWindow(rainFrom, rainTo, h24);
+            weather.setText(t.d(line));
+        }
+        // The week bar: the same cached forecast, seven days along the courtyard's bottom.
+        java.util.List<Weather.Day> week = Prefs.weather(this) ? Weather.week(this) : null;
+        weekBar.setVisibility(week == null ? View.GONE : View.VISIBLE);
+        if (week != null) {
+            java.text.SimpleDateFormat dayNames = new java.text.SimpleDateFormat("EEE",
+                t.ar ? java.util.Locale.forLanguageTag("ar-EG-u-nu-latn") : java.util.Locale.UK);
+            java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            for (int i = 0; i < 7 && i < week.size(); i++) {
+                Weather.Day d = week.get(i);
+                String name = d.date;
+                try {
+                    name = dayNames.format(iso.parse(d.date));
+                } catch (java.text.ParseException ignored) {
+                    // The cached date as it stands.
+                }
+                wxLine1[i].setText(t.d(name + "  " + d.max + "° / " + d.min + "°"));
+                wxLine1[i].setTextColor(i == 0 ? Tokens.GOLD_400 : Tokens.PLASTER_100);
+                boolean rainy = d.prob >= Weather.RAIN_PROBABILITY || d.mm >= 0.1;
+                String rainLine = d.prob < 0 ? "—"
+                    : d.prob + (t.ar ? "٪" : "%") + (d.mm >= 0.1 ? " · " + mm(d.mm) + (t.ar ? " مم" : " mm") : "");
+                wxLine2[i].setText(t.d(rainLine));
+                wxLine2[i].setTextColor(rainy ? Tokens.GOLD_200 : Tokens.MIST_400);
+            }
+        }
 
         String[] names = t.prayerNames();
         if (day.friday) names[PrayerDay.DHUHR] = t.jumuah();

@@ -11,6 +11,10 @@
          pm grant), which is off only while the radio plays. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The standby adhan and Friday's Al-Kahf (AdhanScheduler): exact alarms that fire with the TV off, and
+         putting them back after a reboot. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
@@ -142,6 +146,30 @@
             android:noHistory="true"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|locale|layoutDirection"
             android:screenOrientation="landscape" />
+
+        <!-- Friday's Surat al-Kahf, opened by the Friday alarm (AdhanReceiver). Its own task, like the call
+             screen's, so closing it returns to whatever was playing. -->
+        <activity
+            android:name=".KahfActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity="tv.afnon.home.kahf"
+            android:theme="@style/Theme.Afnon.Call"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|locale|layoutDirection"
+            android:screenOrientation="landscape" />
+
+        <!-- The standby alarms (AdhanScheduler): the call to prayer and Friday's Kahf ring through it, and a
+             reboot or a clock change puts them back. -->
+        <receiver
+            android:name=".AdhanReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- The screensaver. Made the TV's own with:
              settings put secure screensaver_components tv.afnon.home/.AfnonDream -->

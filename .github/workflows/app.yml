@@ -28,6 +28,18 @@ jobs:
         run: |
           python3 -m pip install --quiet --user edge-tts || python3 -m pip install --quiet --break-system-packages edge-tts
           VOICE=ar-EG-ShakirNeural bash tools/fetch-announce.sh
+      - name: Verify the spoken reminder clips (a second pass at any missing)
+        continue-on-error: true
+        run: |
+          missing=0
+          while IFS='|' read -r name _ || [ -n "$name" ]; do
+            f="app/src/main/assets/announce/$name.mp3"
+            if [ ! -s "$f" ] || [ "$(wc -c < "$f")" -le 4096 ]; then echo "missing or empty: $name.mp3"; missing=1; fi
+          done < tools/announce-lines.txt
+          if [ "$missing" = 1 ]; then
+            VOICE=ar-EG-ShakirNeural bash tools/fetch-announce.sh || echo "some clips still missing; those lines stay silent"
+          fi
+          ls -l app/src/main/assets/announce/
       - run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:

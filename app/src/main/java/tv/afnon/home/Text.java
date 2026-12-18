@@ -260,6 +260,10 @@ final class Text {
      */
     String[][] news() {
         if (ar) return new String[][] {
+            {"0.11",
+                "أسبوع الطقس في الرئيسية: سبعة أيام، احتمال مطر كل يوم وكمّيته، وساعات مطر اليوم بجانب الساعة",
+                "الأذان يعمل والتلفاز مطفأ: منبّه دقيق يوقظه فيرفع الصوت إلى 10 ثم يعيده كما كان",
+                "سورة الكهف كل جمعة 8 صباحًا: تُشغَّل وحدها ولو كان التلفاز مطفأً، بصوت 8"},
             {"0.10",
                 "كل التطبيقات: اضغط مطولًا على تطبيق ثبّته واختر إلغاء التثبيت"},
             {"0.9",
@@ -304,6 +308,10 @@ final class Text {
                 "مرجع الآية «النساء 103» بالأرقام المختارة"},
         };
         return new String[][] {
+            {"0.11",
+                "The week ahead on Home: seven days of weather with each day's rain chance and amount, and today's rainy hours beside the clock",
+                "The adhan sounds with the TV off: an exact alarm wakes it, plays at volume 10, then puts the volume back",
+                "Surat al-Kahf every Friday at 8 AM: plays by itself even with the TV off, at volume 8"},
             {"0.10",
                 "All apps: hold OK on an app you installed and choose Uninstall"},
             {"0.9",
@@ -546,6 +554,30 @@ final class Text {
         if (rain >= 0) s += ar ? " · المطر " + rain + "٪" : " · Rain " + rain + "%";
         return s;
     }
+
+    /**
+     * "Rain 2 PM–5 PM": today's rainy hours for the weather strip (Weather.rainFrom/rainTo, the first rainy
+     * hour and the hour it stops). The digits are the caller's (the strip applies d()).
+     */
+    String rainWindow(int from, int to, boolean h24) {
+        return (ar ? "المطر " : "Rain ") + hourLabel(from, h24) + "–" + hourLabel(to, h24);
+    }
+
+    private String hourLabel(int hour, boolean h24) {
+        if (h24) return String.format(java.util.Locale.US, "%02d:00", hour % 24);
+        int h = hour % 12;
+        if (h == 0) h = 12;
+        return h + " " + ampm(hour % 24 < 12);
+    }
+
+    String kahfRow() { return ar ? "سورة الكهف صباح الجمعة" : "Surat al-Kahf on Friday morning"; }
+    String kahfHelp() {
+        return ar ? "تُشغَّل وحدها كل جمعة 8 صباحًا ولو كان التلفاز مطفأً، بصوت هادئ ثم يعود الصوت كما كان"
+                  : "Plays by itself every Friday at 8 AM, even with the TV off, at a gentle volume, then puts the volume back";
+    }
+    String kahfTitle() { return ar ? "سورة الكهف" : "Surat al-Kahf"; }
+    /** The Friday recording's reciter (KahfActivity's DEFAULT_URL). */
+    String kahfReciter() { return ar ? "مشاري راشد العفاسي" : "Mishary Rashid Alafasy"; }
 
     String starsRow() { return ar ? "نجوم الصلاة" : "Prayer stars"; }
     String starsTitle() { return ar ? "نجوم الصلاة اليوم" : "Today's prayer stars"; }

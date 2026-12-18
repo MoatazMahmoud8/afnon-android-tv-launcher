@@ -11,18 +11,48 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
- * The weather strip beside Home's clock (Settings → Display → Today's weather): the current temperature and
- * today's rain chance for the saved city's coordinates, from Open-Meteo (no key). Fetched at most once every
- * three hours and cached in the settings; offline it fails silently and the strip simply stays hidden.
+ * Home's weather (Settings → Display → Today's weather), from Open-Meteo (no key): the strip beside the clock
+ * (the current temperature, today's rain chance and the hours today's rain runs), and the week bar along the
+ * courtyard's bottom (seven days: each day's rain chance and amount, and its warmest and coldest). Fetched at
+ * most once every three hours and cached in the settings; offline it fails silently and the last reading
+ * stays on screen.
+ *
+ * <p>The feed is a single method ({@link #forecastUrl}) answering in Open-Meteo's JSON shape, so a Bureau of
+ * Meteorology feed can take its place later by being read into the same shape; Open-Meteo is the source that
+ * works today.
  */
 final class Weather {
     private Weather() {}
 
     private static final long CACHE_MS = 3 * 3_600_000L;
+    /**
+     * An hour counts as rainy when its chance of rain reaches this. Open-Meteo's hourly
+     * precipitation_probability is the chance of at least 0.1 mm in that hour, so 50 is "more likely than
+     * not". Where the feed gives no probabilities, any precipitation in the hour counts instead.
+     */
+    static final int RAIN_PROBABILITY = 50;
+
     private static boolean fetching;
+
+    /** One day of the week bar. prob is -1 when the feed gave no chance for that day. */
+    static final class Day {
+        final String date;
+        final int max, min, prob;
+        final double mm;
+
+        Day(String date, int max, int min, int prob, double mm) {
+            this.date = date;
+            this.max = max;
+            this.min = min;
+            this.prob = prob;
+            this.mm = mm;
+        }
+    }
 
     static boolean has(Context c) {
         return Prefs.of(c).contains("wx_temp");
@@ -36,6 +66,34 @@ final class Weather {
     /** The cached rain chance for today, or -1 when Open-Meteo gave none. */
     static int rain(Context c) {
         return Prefs.of(c).getInt("wx_rain", -1);
+    }
+
+    /** The seven cached days, today first, or null before the first successful fetch. */
+    static List<Day> week(Context c) {
+        String saved = Prefs.of(c).getString("wx_week", null);
+        if (saved == null) return null;
+        List<Day> out = new ArrayList<>();
+        for (String row : saved.split(";")) {
+            String[] f = row.split("\\|");
+            if (f.length != 5) continue;
+            try {
+                out.add(new Day(f[0], Integer.parseInt(f[1]), Integer.parseInt(f[2]),
+                    Integer.parseInt(f[3]), Double.parseDouble(f[4])));
+            } catch (NumberFormatException ignored) {
+                // A half-written cache entry: skip the day rather than the week.
+            }
+        }
+        return out.isEmpty() ? null : out;
+    }
+
+    /** The hour today's rain starts (0–23), or -1 when no hour today is rainy (see {@link #RAIN_PROBABILITY}). */
+    static int rainFrom(Context c) {
+        return Prefs.of(c).getInt("wx_rain_from", -1);
+    }
+
+    /** The hour today's rain stops (1–24): the hour after its last rainy one. */
+    static int rainTo(Context c) {
+        return Prefs.of(c).getInt("wx_rain_to", -1);
     }
 
     /** Starts a fetch when the cache is stale; a no-op while one runs or the strip is off. */
@@ -54,15 +112,21 @@ final class Weather {
         }, "afnon-weather").start();
     }
 
+    /** Open-Meteo for the saved city's coordinates: the current reading, seven days, and every day's hours. */
+    private static String forecastUrl(Prefs.City city) {
+        return String.format(Locale.ROOT,
+            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
+                + "&current=temperature_2m"
+                + "&hourly=precipitation_probability,precipitation"
+                + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum"
+                + "&forecast_days=7&timezone=auto",
+            city.lat, city.lng);
+    }
+
     private static void fetch(Context c) {
         SharedPreferences p = Prefs.of(c);
-        Prefs.City city = Prefs.city(c);
-        String url = String.format(Locale.ROOT,
-            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
-                + "&current=temperature_2m&daily=precipitation_probability_max&timezone=auto",
-            city.lat, city.lng);
         try {
-            HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+            HttpURLConnection conn = (HttpURLConnection) new URL(forecastUrl(Prefs.city(c))).openConnection();
             conn.setConnectTimeout(15_000);
             conn.setReadTimeout(15_000);
             try {
@@ -74,18 +138,72 @@ final class Weather {
                     while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                 }
                 JSONObject json = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
-                double temp = json.getJSONObject("current").getDouble("temperature_2m");
+                SharedPreferences.Editor edit = p.edit();
+                edit.putFloat("wx_temp", (float) json.getJSONObject("current").getDouble("temperature_2m"));
+                JSONObject daily = json.getJSONObject("daily");
+                JSONArray dates = daily.getJSONArray("time");
+                JSONArray max = daily.getJSONArray("temperature_2m_max");
+                JSONArray min = daily.getJSONArray("temperature_2m_min");
+                JSONArray probs = daily.optJSONArray("precipitation_probability_max");
+                JSONArray sums = daily.optJSONArray("precipitation_sum");
+                StringBuilder week = new StringBuilder();
                 int rain = -1;
-                JSONArray probs = json.getJSONObject("daily").optJSONArray("precipitation_probability_max");
-                if (probs != null && probs.length() > 0 && !probs.isNull(0)) rain = probs.getInt(0);
-                p.edit().putFloat("wx_temp", (float) temp).putInt("wx_rain", rain)
-                    .putLong("wx_at", System.currentTimeMillis()).apply();
+                for (int i = 0; i < dates.length(); i++) {
+                    int prob = probs != null && !probs.isNull(i) ? probs.getInt(i) : -1;
+                    double mm = sums != null && !sums.isNull(i) ? sums.getDouble(i) : 0;
+                    if (i == 0) rain = prob;
+                    if (week.length() > 0) week.append(';');
+                    week.append(String.format(Locale.ROOT, "%s|%d|%d|%d|%.1f", dates.getString(i),
+                        Math.round(max.getDouble(i)), Math.round(min.getDouble(i)), prob, mm));
+                }
+                edit.putInt("wx_rain", rain);
+                edit.putString("wx_week", week.toString());
+                int[] window = rainWindow(json.optJSONObject("hourly"), dates.getString(0));
+                edit.putInt("wx_rain_from", window[0]);
+                edit.putInt("wx_rain_to", window[1]);
+                edit.putLong("wx_at", System.currentTimeMillis()).apply();
             } finally {
                 conn.disconnect();
             }
         } catch (Exception e) {
             // Offline or a bad answer: try again in 15 minutes, and keep any older reading on screen.
             if (!has(c)) p.edit().putLong("wx_at", System.currentTimeMillis() - CACHE_MS + 900_000L).apply();
+        }
+    }
+
+    /**
+     * Today's first and last rainy hours in the hourly feed (its times are the city's own, "2026-12-19T14:00"):
+     * {the hour the rain starts, the hour after it stops}, or {-1, -1} when no hour today is rainy.
+     */
+    private static int[] rainWindow(JSONObject hourly, String today) {
+        int[] none = {-1, -1};
+        try {
+            if (hourly == null) return none;
+            JSONArray times = hourly.optJSONArray("time");
+            JSONArray probs = hourly.optJSONArray("precipitation_probability");
+            JSONArray amounts = hourly.optJSONArray("precipitation");
+            if (times == null) return none;
+            int first = -1, last = -1;
+            for (int i = 0; i < times.length(); i++) {
+                String at = times.optString(i, "");
+                if (!at.startsWith(today) || at.length() < 13) continue;
+                int hour = Integer.parseInt(at.substring(11, 13));
+                boolean rainy;
+                if (probs != null && i < probs.length() && !probs.isNull(i)) {
+                    rainy = probs.getInt(i) >= RAIN_PROBABILITY;
+                } else if (amounts != null && i < amounts.length() && !amounts.isNull(i)) {
+                    rainy = amounts.getDouble(i) > 0;
+                } else {
+                    rainy = false;
+                }
+                if (rainy) {
+                    if (first < 0) first = hour;
+                    last = hour;
+                }
+            }
+            return first < 0 ? none : new int[] {first, last + 1};
+        } catch (Exception e) {
+            return none;
         }
     }
 }

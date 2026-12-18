@@ -55,6 +55,8 @@ public class NowActivity extends Screen {
     private AudioFocusRequest focus;
     /** The volume to put back when the adhan ends, or -1 if the TV wasn't muted and nothing was changed. */
     private int restoreVolume = -1;
+    /** The volume the alarm that woke the TV asked this call to play at ("wake_volume"), or -1 to leave it. */
+    private int wakeVolume = -1;
     private boolean restoreMute;
     private boolean started;
 
@@ -63,6 +65,7 @@ public class NowActivity extends Screen {
     @Override
     void build() {
         prayer = getIntent().getIntExtra("prayer", PrayerDay.DHUHR);
+        wakeVolume = getIntent().getIntExtra("wake_volume", -1);
         time = new Date(getIntent().getLongExtra("time", System.currentTimeMillis()));
         readClockFormat();
         newRoot();
@@ -281,6 +284,15 @@ public class NowActivity extends Screen {
         int stream = AudioManager.STREAM_MUSIC;
         boolean muted = am.isStreamMute(stream);
         int volume = am.getStreamVolume(stream);
+        // Woken by the alarm for this call (AdhanReceiver): the quiet volume, whatever the TV was at, and
+        // back to it afterwards — a Fajr call never starts the house awake.
+        if (wakeVolume >= 0) {
+            restoreVolume = volume;
+            restoreMute = muted;
+            if (muted) am.adjustStreamVolume(stream, AudioManager.ADJUST_UNMUTE, 0);
+            am.setStreamVolume(stream, Math.min(wakeVolume, am.getStreamMaxVolume(stream)), 0);
+            return;
+        }
         if (!muted && volume > 0) return;
         restoreVolume = volume;
         restoreMute = muted;

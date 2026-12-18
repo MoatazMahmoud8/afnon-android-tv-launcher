@@ -394,6 +394,12 @@ public class SettingsActivity extends Screen {
                     }
                     void select(int i) { Prefs.setIqamaMinutes(c, minutes[i]); }
                 },
+                new Row(TOGGLE) {
+                    String label() { return t.kahfRow(); }
+                    String help() { return t.kahfHelp(); }
+                    boolean on() { return Prefs.kahf(c); }
+                    void set(boolean on) { Prefs.setKahf(c, on); AdhanScheduler.sync(c); }
+                },
                 voiceRow(false),
                 voiceRow(true));
             case RADIO: return Arrays.asList(

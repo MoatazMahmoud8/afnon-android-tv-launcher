@@ -63,6 +63,8 @@ final class PrayerWatch {
     }
 
     private void check() {
+        // The standby alarms stay armed (AdhanScheduler): they, not this poll, bring the call with the TV off.
+        AdhanScheduler.sync(service);
         PowerManager pm = service.getSystemService(PowerManager.class);
         Date now = new Date();
         boolean asleep = pm != null && !pm.isInteractive();
@@ -105,12 +107,18 @@ final class PrayerWatch {
     }
 
     void openCall(int prayer, Date time) {
+        openCall(prayer, time, -1);
+    }
+
+    /** wakeVolume: the volume the alarm that woke the TV asked the call to play at, or -1 to leave it alone. */
+    void openCall(int prayer, Date time, int wakeVolume) {
         hideBanner();
         wakeScreen();
         Intent i = new Intent(service, NowActivity.class)
             .putExtra("prayer", prayer)
             .putExtra("time", time.getTime())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (wakeVolume >= 0) i.putExtra("wake_volume", wakeVolume);
         try {
             service.startActivity(i);
         } catch (RuntimeException ignored) {

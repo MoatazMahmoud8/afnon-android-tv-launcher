@@ -556,6 +556,20 @@ final class Prefs {
         of(c).edit().putBoolean("weather", on).apply();
     }
 
+    /** Friday's Surat al-Kahf at 8 in the morning, waking the TV (AdhanScheduler). On by default. */
+    static boolean kahf(Context c) {
+        return of(c).getBoolean("kahf_friday", true);
+    }
+
+    static void setKahf(Context c, boolean on) {
+        of(c).edit().putBoolean("kahf_friday", on).apply();
+    }
+
+    /** Where Friday's Kahf is heard from: the whole surah (KahfActivity.DEFAULT_URL unless replaced here). */
+    static String kahfUrl(Context c) {
+        return of(c).getString("kahf_url", KahfActivity.DEFAULT_URL);
+    }
+
     private static final String[] STARS_NAMES = {"Jumana", "Jacinda", "Jamila"};
 
     /** A child's name on the prayer stars screen: a "stars_name_<child>" setting, else the family default. */
