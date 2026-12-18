@@ -518,6 +518,61 @@ final class Prefs {
         of(c).edit().putInt("radio_dark", minutes).apply();
     }
 
+    // ---------------------------------------------------------------- fork features
+
+    /** Minutes from the adhan to the iqama on the call screen, then the adhkar: 10 by default, 0 is off. */
+    static int iqamaMinutes(Context c) {
+        return of(c).getInt("iqama_min", 10);
+    }
+
+    static void setIqamaMinutes(Context c, int minutes) {
+        of(c).edit().putInt("iqama_min", minutes).apply();
+    }
+
+    /** The screensaver's family photos (the AfnonPhotos folder on the TV) instead of the prayer view. */
+    static boolean dreamPhotos(Context c) {
+        return of(c).getBoolean("dream_photos", false);
+    }
+
+    static void setDreamPhotos(Context c, boolean on) {
+        of(c).edit().putBoolean("dream_photos", on).apply();
+    }
+
+    /** Home and the screensaver grade their background with the prayer period. On by default. */
+    static boolean grading(Context c) {
+        return of(c).getBoolean("grading", true);
+    }
+
+    static void setGrading(Context c, boolean on) {
+        of(c).edit().putBoolean("grading", on).apply();
+    }
+
+    /** The weather strip beside Home's clock. On by default. */
+    static boolean weather(Context c) {
+        return of(c).getBoolean("weather", true);
+    }
+
+    static void setWeather(Context c, boolean on) {
+        of(c).edit().putBoolean("weather", on).apply();
+    }
+
+    private static final String[] STARS_NAMES = {"Jumana", "Jacinda", "Jamila"};
+
+    /** A child's name on the prayer stars screen: a "stars_name_<child>" setting, else the family default. */
+    static String starsName(Context c, int child) {
+        String name = of(c).getString("stars_name_" + child, null);
+        return name != null ? name : STARS_NAMES[child];
+    }
+
+    /** A child's stars for one day ("yyyy-MM-dd"): a bit per prayer (PrayerDay indices; Sunrise unused). */
+    static int starsMask(Context c, int child, String date) {
+        return of(c).getInt("stars_" + child + "_" + date, 0);
+    }
+
+    static void setStarsMask(Context c, int child, String date, int mask) {
+        of(c).edit().putInt("stars_" + child + "_" + date, mask).apply();
+    }
+
     // ---------------------------------------------------------------- display
 
     /** "system" (the TV's own Date & time setting, the default), "12" or "24". */
@@ -546,6 +601,7 @@ final class Prefs {
         SharedPreferences p = of(c);
         return p.getString("locale", "") + "|" + p.getString("digits", "") + "|" + clock24(c) + "|" + cityIndex(c)
             + "|" + method(c) + "|" + madhab(c) + "|" + java.util.Arrays.toString(adjustments(c)) + "|" + hijriOffset(c)
-            + "|" + p.getInt("facing", -1) + "|" + night(c);
+            + "|" + p.getInt("facing", -1) + "|" + night(c)
+            + "|" + grading(c) + "|" + weather(c) + "|" + dreamPhotos(c);
     }
 }

@@ -516,4 +516,40 @@ final class Text {
     }
 
     String hijriSuffix() { return ar ? " هـ" : " AH"; }
+
+    // Fork features (Brisbane build)
+
+    String iqamaRow() { return ar ? "الإقامة بعد الأذان" : "Iqama after the adhan"; }
+    String iqamaHelp() { return ar ? "عدّاد هادئ على شاشة الأذان، ثم أذكار بعد الصلاة" : "A calm countdown on the call screen, then the after-prayer adhkar"; }
+    /** In the order of the row's minutes: 0 (off), 5, 10, 15, 20. */
+    String[] iqamaChoices() {
+        return ar ? new String[] {"بدون", "5 د", "10 د", "15 د", "20 د"} : new String[] {"Off", "5 min", "10 min", "15 min", "20 min"};
+    }
+    String iqamaIn() { return ar ? "الإقامة بعد" : "IQAMA IN"; }
+    String adhkarTitle() { return ar ? "أذكار بعد الصلاة" : "After-prayer adhkar"; }
+
+    String dreamRow() { return ar ? "شاشة التوقف" : "Screensaver"; }
+    String dreamHelp() { return ar ? "صور العائلة من مجلد AfnonPhotos على التلفاز، وشريط الصلاة أسفلها دائمًا" : "Family photos from the AfnonPhotos folder on the TV, the prayer strip always below"; }
+    /** In the order of the row's values: false (prayer), true (photos). */
+    String[] dreamChoices() {
+        return ar ? new String[] {"الصلاة", "صور العائلة"} : new String[] {"Prayer", "Family photos"};
+    }
+
+    String gradingRow() { return ar ? "ألوان أوقات الصلاة" : "Prayer-time colours"; }
+    String gradingHelp() { return ar ? "خلفية البيت تتدرج مع كل وقت: ذهبي للفجر، وأزرق للنهار، وكهرماني للمغرب، وليلي للعشاء" : "The home background grades with each prayer: gold at Fajr, blue by day, amber at Maghrib, deep night at Isha"; }
+
+    String weatherRow() { return ar ? "طقس اليوم" : "Today's weather"; }
+    String weatherHelp() { return ar ? "الحرارة واحتمال المطر بجانب الساعة، من Open-Meteo لمدينتك" : "Temperature and rain chance beside the clock, from Open-Meteo for your city"; }
+    /** "24° · Rain 30%"; rain -1 leaves the rain part out. Digits are the caller's (the row applies d()). */
+    String weatherLine(int temp, int rain) {
+        String s = temp + "°";
+        if (rain >= 0) s += ar ? " · المطر " + rain + "٪" : " · Rain " + rain + "%";
+        return s;
+    }
+
+    String starsRow() { return ar ? "نجوم الصلاة" : "Prayer stars"; }
+    String starsTitle() { return ar ? "نجوم الصلاة اليوم" : "Today's prayer stars"; }
+    String starsWeek() { return ar ? "هذا الأسبوع" : "This week"; }
+    /** "3/5" for the child's badge; digits are the caller's (the screen applies d()). */
+    String starsCount(int n) { return n + "/5"; }
 }
