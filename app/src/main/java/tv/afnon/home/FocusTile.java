@@ -41,6 +41,10 @@ class FocusTile extends FrameLayout {
     private boolean gradSet;
     /** A soft shadow under the tile, drawn in the ring's reach so nothing outside the tile changes. */
     private boolean lifted;
+    /** Build-13: the focus dress hidden while the view keeps the real focus — Home's dates rail
+     * holds the remote without taking focus, and the tile it was entered from must not go on
+     * looking focused beside the rail's own selection. */
+    private boolean ringHidden;
     private Look look;
     private float focusScale = Tokens.FOCUS_SCALE;
 
@@ -103,6 +107,22 @@ class FocusTile extends FrameLayout {
         return this;
     }
 
+    /**
+     * Hide or restore the focus dress — the gold fill, the ring, the content's focused colours and
+     * the focus scale — without moving the real focus (build-13, for the dates rail's virtual
+     * focus). Restoring replays the dress exactly as focus left it.
+     */
+    void setRingHidden(boolean v) {
+        if (ringHidden == v) return;
+        ringHidden = v;
+        if (look != null) look.apply(isFocused() && !v);
+        if (isFocused()) {
+            float s = v ? 1f : focusScale;
+            animate().scaleX(s).scaleY(s).setDuration(Tokens.DUR_FOCUS_MS).setInterpolator(Ui.EASE).start();
+        }
+        invalidate();
+    }
+
     @Override
     protected void onFocusChanged(boolean gained, int direction, android.graphics.Rect previous) {
         super.onFocusChanged(gained, direction, previous);
@@ -116,7 +136,7 @@ class FocusTile extends FrameLayout {
     protected void onDraw(Canvas c) {
         float reach = Ui.px(REACH);
         box.set(reach, reach, getWidth() - reach, getHeight() - reach);
-        boolean focused = isFocused();
+        boolean focused = isFocused() && !ringHidden;
         int f = focused ? Tokens.FOCUS_FILL : restFill;
         if (!focused && gradSet) {
             if (lifted) {

@@ -49,14 +49,18 @@ final class Weather {
         final double mm;
         /** The day's highest UV index (build-12); -1 when the feed gave none. */
         final int uv;
+        /** The day's Open-Meteo weather code (build-13); -1 when the feed gave none. 95/96/99 are
+         * the thunderstorm codes (96/99 with hail) — Home's severe-weather warning reads them. */
+        final int wcode;
 
-        Day(String date, int max, int min, int prob, double mm, int uv) {
+        Day(String date, int max, int min, int prob, double mm, int uv, int wcode) {
             this.date = date;
             this.max = max;
             this.min = min;
             this.prob = prob;
             this.mm = mm;
             this.uv = uv;
+            this.wcode = wcode;
         }
     }
 
@@ -82,7 +86,44 @@ final class Weather {
 
     /** The cached rain chance for today, or -1 when Open-Meteo gave none. */
     static int rain(Context c) {
+        // Past a rollover the saved wx_rain is the fetch day's; the shifted week's head is today's.
+        if (dayOffset(c) > 0) {
+            List<Day> w = week(c);
+            return w == null ? -1 : w.get(0).prob;
+        }
         return Prefs.of(c).getInt("wx_rain", -1);
+    }
+
+    /** The device's today as the feed writes it ("2026-12-19"): the cache's dates are the city's own. */
+    private static String todayIso() {
+        return new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date());
+    }
+
+    /** Whether the cached week's first day is the device's today (see {@link #refresh}). */
+    private static boolean weekStartsToday(SharedPreferences p) {
+        String saved = p.getString("wx_week", null);
+        if (saved == null) return false;
+        int bar = saved.indexOf('|');
+        return bar > 0 && saved.substring(0, bar).equals(todayIso());
+    }
+
+    /**
+     * How many of the cached week's days are already past (build-13): each day's hours, rain window
+     * and UV are cached under its place in the fetched week, so when {@link #week} drops the days
+     * that have gone by, every reader shifts by this many to stay on the day it means.
+     */
+    private static int dayOffset(Context c) {
+        String saved = Prefs.of(c).getString("wx_week", null);
+        if (saved == null) return 0;
+        String today = todayIso();
+        int n = 0;
+        for (String row : saved.split(";")) {
+            int bar = row.indexOf('|');
+            String date = bar > 0 ? row.substring(0, bar) : row;
+            if (date.compareTo(today) < 0) n++;
+            else break;
+        }
+        return n;
     }
 
     /** The seven cached days, today first, or null before the first successful fetch. */
@@ -92,15 +133,26 @@ final class Weather {
         List<Day> out = new ArrayList<>();
         for (String row : saved.split(";")) {
             String[] f = row.split("\\|");
-            if (f.length != 5 && f.length != 6) continue;
+            // Rows grow a field as builds add readings (5 at build-9, UV a 6th at build-12, the
+            // weather code a 7th at build-13); an older cache's rows still parse, the newer
+            // readings reading as unknown.
+            if (f.length < 5 || f.length > 7) continue;
             try {
                 out.add(new Day(f[0], Integer.parseInt(f[1]), Integer.parseInt(f[2]),
                     Integer.parseInt(f[3]), Double.parseDouble(f[4]),
-                    f.length == 6 ? Integer.parseInt(f[5]) : -1));
+                    f.length >= 6 ? Integer.parseInt(f[5]) : -1,
+                    f.length >= 7 ? Integer.parseInt(f[6]) : -1));
             } catch (NumberFormatException ignored) {
                 // A half-written cache entry: skip the day rather than the week.
             }
         }
+        // Build-13: Home reads the first row as today, so rows whose day has gone by fall away —
+        // a cache fetched yesterday leads with the day the viewer is actually on (its ring, its
+        // gold name), or, a week past its last day, with nothing: the panel shows its dashes until
+        // the fetch refresh() has already started lands. The per-day caches shift with the week
+        // (see dayOffset), so the strip and the rain pill stay on the same day as the card.
+        String today = todayIso();
+        while (!out.isEmpty() && out.get(0).date.compareTo(today) < 0) out.remove(0);
         return out.isEmpty() ? null : out;
     }
 
@@ -115,8 +167,9 @@ final class Weather {
      * only today's, and {@link #refresh} fetches again at once to fill the rest.
      */
     static List<Hour> hoursFor(Context c, int day) {
-        if (day <= 0) return hours(c);
-        return parseHours(Prefs.of(c).getString("wx_hours_" + day, null));
+        int at = day + dayOffset(c);
+        if (at <= 0) return hours(c);
+        return parseHours(Prefs.of(c).getString("wx_hours_" + at, null));
     }
 
     private static List<Hour> parseHours(String saved) {
@@ -146,22 +199,31 @@ final class Weather {
 
     /** One day's rain window, {the hour the rain starts, the hour after it stops}; {-1, -1} on a dry day. */
     static int[] rainWindowFor(Context c, int day) {
-        if (day <= 0) return new int[] {rainFrom(c), rainTo(c)};
+        int at = day + dayOffset(c);
+        if (at <= 0) return new int[] {rainFrom(c), rainTo(c)};
         SharedPreferences p = Prefs.of(c);
-        return new int[] {p.getInt("wx_rain_from_" + day, -1), p.getInt("wx_rain_to_" + day, -1)};
+        return new int[] {p.getInt("wx_rain_from_" + at, -1), p.getInt("wx_rain_to_" + at, -1)};
     }
 
     /**
      * Starts a fetch when the cache is stale, or at once when it holds no week (or no hours, or only today's
      * hours) yet — an older build's cache, or a first run: the panel must not wait out the three hours for
-     * its first week, nor the strip for the other days' hours.
+     * its first week, nor the strip for the other days' hours. Build-13: a cache no UV-capable build has
+     * ever fetched (no wx_uv_at) is fetched again at once too, however fresh wx_at looks — build-12 shipped
+     * with exactly that blindness: a build-11 cache satisfied every condition here, so the fetch that alone
+     * writes the UV and air readings never ran and the panel showed neither, for up to three hours after
+     * the update and on every start inside that window. And a cache whose week no longer starts today is
+     * fetched again at once, however fresh: at day rollover the panel would otherwise go on leading with
+     * yesterday until the three hours ran out (on the real TV it did — Friday's week, Friday's header
+     * reading, the "today" ring on Friday's card, wx_at unmoved, an hour and a half into Saturday).
      * A no-op while one runs or the weather is off.
      */
     static void refresh(Context c) {
         if (!Prefs.weather(c) || fetching) return;
         SharedPreferences p = Prefs.of(c);
         boolean fresh = System.currentTimeMillis() - p.getLong("wx_at", 0) < CACHE_MS;
-        if (fresh && p.contains("wx_week") && p.contains("wx_hours") && p.contains("wx_hours_6")) return;
+        if (fresh && p.contains("wx_week") && p.contains("wx_hours") && p.contains("wx_hours_6")
+            && p.getLong("wx_uv_at", 0) > 0 && weekStartsToday(p)) return;
         fetching = true;
         Context app = c.getApplicationContext();
         new Thread(() -> {
@@ -177,9 +239,9 @@ final class Weather {
     private static String forecastUrl(Prefs.City city) {
         return String.format(Locale.ROOT,
             "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
-                + "&current=temperature_2m,uv_index"
+                + "&current=temperature_2m,uv_index,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
                 + "&hourly=temperature_2m,precipitation_probability,precipitation,uv_index"
-                + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max"
+                + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,weather_code"
                 + "&forecast_days=7&timezone=auto",
             city.lat, city.lng);
     }
@@ -203,6 +265,17 @@ final class Weather {
                 edit.putFloat("wx_temp", (float) json.getJSONObject("current").getDouble("temperature_2m"));
                 if (!json.getJSONObject("current").isNull("uv_index"))
                     edit.putFloat("wx_uv_now", (float) json.getJSONObject("current").getDouble("uv_index"));
+                // Build-13: the current air's feel — humidity and wind for the panel header, cached
+                // under their own keys on the same fetch, so they land (or fail) with the weather.
+                JSONObject current = json.getJSONObject("current");
+                if (!current.isNull("relative_humidity_2m"))
+                    edit.putInt("wx_hum_now", (int) Math.round(current.getDouble("relative_humidity_2m")));
+                if (!current.isNull("wind_speed_10m"))
+                    edit.putInt("wx_wind_now", (int) Math.round(current.getDouble("wind_speed_10m")));
+                if (!current.isNull("wind_direction_10m"))
+                    edit.putInt("wx_wind_dir", (int) Math.round(current.getDouble("wind_direction_10m")));
+                if (!current.isNull("wind_gusts_10m"))
+                    edit.putInt("wx_gust_now", (int) Math.round(current.getDouble("wind_gusts_10m")));
                 JSONObject daily = json.getJSONObject("daily");
                 JSONArray dates = daily.getJSONArray("time");
                 JSONArray max = daily.getJSONArray("temperature_2m_max");
@@ -210,16 +283,18 @@ final class Weather {
                 JSONArray probs = daily.optJSONArray("precipitation_probability_max");
                 JSONArray sums = daily.optJSONArray("precipitation_sum");
                 JSONArray uvMax = daily.optJSONArray("uv_index_max");
+                JSONArray codes = daily.optJSONArray("weather_code");
                 StringBuilder week = new StringBuilder();
                 int rain = -1;
                 for (int i = 0; i < dates.length(); i++) {
                     int prob = probs != null && !probs.isNull(i) ? probs.getInt(i) : -1;
                     double mm = sums != null && !sums.isNull(i) ? sums.getDouble(i) : 0;
                     int uv = uvMax != null && !uvMax.isNull(i) ? (int) Math.round(uvMax.getDouble(i)) : -1;
+                    int wcode = codes != null && !codes.isNull(i) ? codes.getInt(i) : -1;
                     if (i == 0) rain = prob;
                     if (week.length() > 0) week.append(';');
-                    week.append(String.format(Locale.ROOT, "%s|%d|%d|%d|%.1f|%d", dates.getString(i),
-                        Math.round(max.getDouble(i)), Math.round(min.getDouble(i)), prob, mm, uv));
+                    week.append(String.format(Locale.ROOT, "%s|%d|%d|%d|%.1f|%d|%d", dates.getString(i),
+                        Math.round(max.getDouble(i)), Math.round(min.getDouble(i)), prob, mm, uv, wcode));
                 }
                 edit.putInt("wx_rain", rain);
                 edit.putString("wx_week", week.toString());
@@ -243,7 +318,11 @@ final class Weather {
                         edit.putString("wx_hours", dayHours);
                     }
                 }
-                edit.putLong("wx_at", System.currentTimeMillis()).apply();
+                edit.putLong("wx_at", System.currentTimeMillis());
+                // The UV pass ran (build-13): this fetch read the feed's UV, whether or not any one
+                // day's curve came back — refresh() takes the mark as "a UV-capable build has fetched",
+                // so an older build's cache can never again pass for a complete one.
+                edit.putLong("wx_uv_at", System.currentTimeMillis()).apply();
             } finally {
                 conn.disconnect();
             }
@@ -282,10 +361,30 @@ final class Weather {
 
     /** The current UV index (build-12): today's curve at this hour, else the feed's current reading; -1 when unknown. */
     static int uvNow(Context c) {
-        int uv = lookup(Prefs.of(c).getString("wx_uv_0", null),
+        int uv = lookup(Prefs.of(c).getString("wx_uv_" + dayOffset(c), null),
             java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY));
         if (uv >= 0) return uv;
         return Prefs.of(c).contains("wx_uv_now") ? Math.round(Prefs.of(c).getFloat("wx_uv_now", -1)) : -1;
+    }
+
+    /** The current relative humidity in percent (build-13); -1 when the feed gave none. */
+    static int humNow(Context c) {
+        return Prefs.of(c).getInt("wx_hum_now", -1);
+    }
+
+    /** The current wind in km/h (build-13); -1 when the feed gave none. */
+    static int windNow(Context c) {
+        return Prefs.of(c).getInt("wx_wind_now", -1);
+    }
+
+    /** The current wind's direction in degrees (build-13); -1 when the feed gave none. */
+    static int windDir(Context c) {
+        return Prefs.of(c).getInt("wx_wind_dir", -1);
+    }
+
+    /** The current wind's gusts in km/h (build-13); -1 when the feed gave none. */
+    static int gustNow(Context c) {
+        return Prefs.of(c).getInt("wx_gust_now", -1);
     }
 
     /** The current US AQI (build-12) off today's cached curve; -1 when unknown or older than six hours. */

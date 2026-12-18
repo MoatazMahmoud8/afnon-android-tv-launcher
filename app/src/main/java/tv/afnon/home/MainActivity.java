@@ -107,6 +107,8 @@ public class MainActivity extends Screen {
     private final View[] wxCard = new View[7];
     private final TextView[] hrHour = new TextView[12], hrBody = new TextView[12];
     private final View[] hrBlock = new View[12];
+    /** Build-13: the bold bar under the strip's rainy stretches (see RainBar). */
+    private RainBar rainBar;
     /** The day the hourly strip shows (0 = today) and the week's cached days and day names behind the cards. */
     private int wxDay;
     private boolean wxFocused;
@@ -134,6 +136,13 @@ public class MainActivity extends Screen {
     private boolean railFocused;
     private java.util.List<Occasion> railList;
 
+    /** Build-13: where the rail was entered from, and the hint line that stood there — Left or Back
+     * out of the rail returns the viewer to that tile and its hints, not always to Prayer stars.
+     * The real focus never leaves the tile (the rail is a region, as build-12 made it); only the
+     * hints are the rail's while it lasts. */
+    private View railFrom;
+    private java.util.List<String> railHints;
+
     /** Build-12: the dates rail's box and its two scroll chips. */
     private FrameLayout railBox;
     private TextView chipUp, chipDown;
@@ -141,6 +150,9 @@ public class MainActivity extends Screen {
     /** Build-12: the news ticker in the spare band under the content, and its rain-glyph drawable. */
     private Ticker ticker;
     private android.graphics.drawable.Drawable rainGlyph;
+
+    /** Build-13: the severe-weather warning pill beside the Prayer stars button (see renderMinute). */
+    private TextView stormWarn;
 
     /** Build-12: the 15-minute reminder's overlay, shown over Home and dismissed by any key. */
     private View preReminder;
@@ -445,8 +457,23 @@ public class MainActivity extends Screen {
         nextText.setIncludeFontPadding(false);
         nextText.setSingleLine(true);
         nextText.setGravity(Gravity.CENTER_VERTICAL);
-        place(nextText, MX, 372, 832, 44);
+        place(nextText, MX, 364, 832, 44);
         nodes[STARS] = starsButton();
+
+        // The severe-weather warning (build-13): a deep-red pill in the one stretch of the
+        // next-prayer row nothing else uses, between the line's box and the Prayer stars pill.
+        // Hidden unless the forecast's own codes call for it (renderMinute decides, every minute).
+        stormWarn = text(ui600, 24, Tokens.PLASTER_100);
+        stormWarn.setSingleLine(true);
+        stormWarn.setGravity(Gravity.CENTER);
+        stormWarn.setPadding(Ui.ipx(14), 0, Ui.ipx(14), 0);
+        GradientDrawable warnBg = new GradientDrawable();
+        warnBg.setColor(0xFF8E2323);
+        warnBg.setCornerRadius(Ui.px(14));
+        stormWarn.setBackground(warnBg);
+        stormWarn.setVisibility(View.GONE);
+        stormWarn.setFocusable(false);
+        place(stormWarn, 904, 368, 368, 36);
 
         buildWeatherPanel();
         buildDatesRail();
@@ -462,18 +489,18 @@ public class MainActivity extends Screen {
         hints = new LinearLayout(this);
         hints.setOrientation(LinearLayout.HORIZONTAL);
         favRow.addView(hints);
-        place(favRow, MX, 770, CW, 28);
+        place(favRow, MX, 748, CW, 28);
         float fw = (CW - 3 * 20) / 4f;
         for (int i = 0; i < 4; i++) {
-            nodes[F0 + i] = favouriteTile(i < favApps.size() ? favApps.get(i) : null, F0 + i, MX + i * (fw + 20), 808, fw);
+            nodes[F0 + i] = favouriteTile(i < favApps.size() ? favApps.get(i) : null, F0 + i, MX + i * (fw + 20), 782, fw);
         }
 
         // The More row as a slim strip under the favourites: every pick still one press away.
         float mw = (CW - 5 * 16) / 6f;
         for (int i = 0; i < 5; i++) {
-            nodes[M0 + i] = moreTile(i < moreApps.size() ? moreApps.get(i) : null, M0 + i, MX + i * (mw + 16), 942, mw);
+            nodes[M0 + i] = moreTile(i < moreApps.size() ? moreApps.get(i) : null, M0 + i, MX + i * (mw + 16), 906, mw);
         }
-        nodes[ALL] = allAppsTile(MX + 5 * (mw + 16), 942, mw);
+        nodes[ALL] = allAppsTile(MX + 5 * (mw + 16), 906, mw);
 
         // The remote's road through the weather (the day cards carry ids 2000+day): Down from the pills
         // over the panel lands on the day being browsed, Down from a day lands on the favourite under it,
@@ -491,12 +518,17 @@ public class MainActivity extends Screen {
             nodes[i].setOnFocusChangeListener((v, has) -> { if (has) onNodeFocused(n); });
         }
 
-        // The news ticker (build-12) in the spare band under everything: content ends at 1026 and the
-        // MORE tiles' focus ring reaches 1034, so the bar lives at 1040..1076, clear of both the ring
-        // and the screen's edge. Nothing above it moves.
+        // The news ticker (build-12; build-13 grew it past the size a couch can read — Mo asked
+        // twice for the news bigger): the stack above gives back its spare gaps — the next-prayer
+        // line rides 8 higher, the week panel 22, the favourites 26 and the MORE row 36 — so the
+        // MORE tiles end at 990, their focus ring at 998, and the bar lives at 1004..1076, 72 tall,
+        // clear of the ring and the screen's edge. Nothing shrinks: every tile, card and font keeps
+        // its build-12 size; only gaps narrow. The bar runs the main column's width only — the
+        // dates rail keeps its full 790 beside it and ends at 1026, over the empty corner under
+        // the bar's end.
         ticker = new Ticker(this, ui500, rtl);
         ticker.setBackgroundColor(0xCC0A1730);
-        place(ticker, MX, 1040, CW + 16 + RAIL_W, 36);
+        place(ticker, MX, 1004, CW + 16, 72);
         ticker.setTitles(News.titles(this));
 
         setContentView(root);
@@ -541,8 +573,10 @@ public class MainActivity extends Screen {
      * Filled by renderMinute from Weather's cache, with dashes until the first fetch lands.
      *
      * <p>The panel's inside is budgeted to its 322 height: 18 pad + 36 header + 10 + 148 cards + 8 +
-     * 32 label row + 6 + 52 hours + 12 pad. Each card's four lines sit in 1.15 line boxes (25 + 38 + 23
+     * 32 label row + 6 + 46 hours + 6 rain bar + 12 pad. Each card's four lines sit in 1.15 line boxes (25 + 38 + 23
      * + 23) inside 148 with its padding, so no line is cut at a card's edge as build-8 cut the rain amount.
+     * Build-13 gave the strip's last 6 to the rain bar under the blocks (see renderHours): the blocks
+     * ride 6 shorter for it, their two lines (40 of line boxes in 43 of room) still whole.
      */
     private void buildWeatherPanel() {
         LinearLayout panel = new LinearLayout(this);
@@ -640,7 +674,7 @@ public class MainActivity extends Screen {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setGravity(Gravity.CENTER_VERTICAL | Gravity.CENTER_HORIZONTAL);
-            col.setPadding(Ui.ipx(4), Ui.ipx(4), Ui.ipx(4), Ui.ipx(3));
+            col.setPadding(Ui.ipx(4), Ui.ipx(2), Ui.ipx(4), Ui.ipx(1));
             hrHour[i] = text(ui400, 16, Tokens.MIST_400);
             hrBody[i] = text(ui500, 19, Tokens.PLASTER_100);
             for (TextView v : new TextView[] {hrHour[i], hrBody[i]}) {
@@ -655,11 +689,16 @@ public class MainActivity extends Screen {
             if (i > 0) clp.setMarginStart(Ui.ipx(8));
             cols.addView(col, clp);
         }
-        LinearLayout.LayoutParams colsLp = new LinearLayout.LayoutParams(-1, Ui.ipx(52));
+        LinearLayout.LayoutParams colsLp = new LinearLayout.LayoutParams(-1, Ui.ipx(46));
         colsLp.topMargin = Ui.ipx(6);
         panel.addView(cols, colsLp);
 
-        place(panel, MX, 442, CW, 322);
+        // The rain bar (build-13): a bold underline under each rainy stretch of the strip, drawn
+        // by RainBar from the same wet flags renderHours paints the blocks with.
+        rainBar = new RainBar(this);
+        panel.addView(rainBar, new LinearLayout.LayoutParams(-1, Ui.ipx(6)));
+
+        place(panel, MX, 420, CW, 322);
     }
 
     /**
@@ -684,7 +723,9 @@ public class MainActivity extends Screen {
         Weather.Day d = wxWeek != null && i < wxWeek.size() ? wxWeek.get(i) : null;
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(Ui.px(22));
-        if (wxFocused && wxDay == i) g.setStroke(Ui.ipx(4), Tokens.FOCUS_RING_COLOR);
+        // Build-13: while the dates rail holds the remote, the held card's ring steps aside —
+        // one thing on the screen wears the focus dress at a time (see enterRail).
+        if (wxFocused && !railFocused && wxDay == i) g.setStroke(Ui.ipx(4), Tokens.FOCUS_RING_COLOR);
         else if (i == 0 && d != null) g.setStroke(Ui.ipx(3), Tokens.GOLD_400);
         if (d == null) {
             g.setColor(Tokens.LAPIS_700);
@@ -746,9 +787,10 @@ public class MainActivity extends Screen {
         return Tokens.night ? 0xFF174A7A : 0xFF2470C2;
     }
 
-    /** The rainy hours' and the rain pill's gradient (build-11): the rain blue, lighter at the top. */
+    /** The rainy hours' gradient (build-11; build-13 brightened a full step, so a wet hour reads
+     * against its dry lapis neighbours from across the room). */
     private int[] rainGradient() {
-        return Tokens.night ? new int[] {0xFF1D5590, 0xFF174A7A} : new int[] {0xFF2E74CC, 0xFF2470C2};
+        return Tokens.night ? new int[] {0xFF2E74CC, 0xFF1D5590} : new int[] {0xFF4A97E0, 0xFF2E74CC};
     }
 
     /** c1 moved toward c2 by frac (0 keeps c1, 1 gives c2): a past prayer's card, dimmed toward the ground. */
@@ -938,11 +980,14 @@ public class MainActivity extends Screen {
      * Fills the rail from {@link #occasions}: nine at a time, day and countdown together on one line.
      * Build-12: the rail scrolls — while it holds the remote it shows the window around the selection
      * ({@link #railTop}); at rest it shows the list from the top, as build-11 did. An expected
-     * (Hijri) entry's line is "<date> · in <N> days" with "(expected)" small and soft after it;
-     * in English the year gives way so the whole line fits the rail's width — measured against
-     * Alexandria Medium's own advances, the longest such line ("28 Dec 2027 in 364 days" with the
-     * small suffix) is 238 of the 248 the rail leaves, where build-11's format ran to 296 and the
-     * countdown was cut.
+     * (Hijri) entry's line is "<date> · in <N> days" with "(expected)" small and soft after it.
+     *
+     * <p>Build-13 re-measured the English expected line against Alexandria Medium's own advances,
+     * because build-12's still ended in an ellipsis on the real TV: its weekday format ("Mon 8 Feb
+     * in 51 days" plus the suffix at 0.7) truly measures 256 of the 248 the rail leaves — the suffix
+     * alone costs 70 at that size, not the ~52 build-12's sums allowed it. So the weekday gives way
+     * too and the suffix drops to 0.65: the worst line the calendar can make, "30 Sep in 364 days"
+     * with its suffix, measures 234 of 248.
      */
     private void renderDates(Date now) {
         java.util.List<Occasion> list = occasions(now);
@@ -956,6 +1001,7 @@ public class MainActivity extends Screen {
         railShownTop = top;
         Locale loc = t.ar ? Locale.forLanguageTag("ar-EG-u-nu-latn") : Locale.UK;
         SimpleDateFormat withDay = new SimpleDateFormat("EEE d MMM", loc);
+        SimpleDateFormat noDay = new SimpleDateFormat("d MMM", loc);
         SimpleDateFormat withYear = new SimpleDateFormat("d MMM yyyy", loc);
         Calendar thisYear = Calendar.getInstance();
         thisYear.setTime(now);
@@ -969,13 +1015,14 @@ public class MainActivity extends Screen {
             occBlock[r].setVisibility(View.VISIBLE);
             occName[r].setText(t.d(o.name));
             if (o.expected && !t.ar) {
-                // English expected entries drop the year and the middle dot (see the note above).
-                String main = withDay.format(o.when.getTime()) + " " + t.countdown(o.days);
+                // English expected entries drop the year, the middle dot and the weekday, and the
+                // suffix rides at 0.65 (see the note above): the only shape that fits the rail.
+                String main = noDay.format(o.when.getTime()) + " " + t.countdown(o.days);
                 String suffix = " (" + t.expectedTag() + ")";
                 String full = t.d(main + suffix);
                 SpannableString span = new SpannableString(full);
                 int start = full.length() - suffix.length();
-                span.setSpan(new RelativeSizeSpan(0.7f), start, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                span.setSpan(new RelativeSizeSpan(0.65f), start, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 span.setSpan(new ForegroundColorSpan(Tokens.MIST_400), start, full.length(),
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 occLine[r].setText(span);
@@ -1034,16 +1081,41 @@ public class MainActivity extends Screen {
         cal.setTime(now());
         int nowHour = cal.get(Calendar.HOUR_OF_DAY);
         int start = wxDay == 0 ? Math.min(nowHour, 12) : 7;
+        // Build-13: the strip's wet flags first — the blocks, the stretch-start chances and the
+        // rain bar under the strip all read the same twelve.
+        boolean[] wet = new boolean[12];
+        for (int i = 0; i < 12; i++) {
+            if (hours != null) for (Weather.Hour h : hours)
+                if (h.hour == start + i && h.prob >= Weather.RAIN_PROBABILITY) wet[i] = true;
+        }
+        if (rainBar != null) rainBar.setWet(wet);
         for (int i = 0; i < 12; i++) {
             Weather.Hour hr = null;
             if (hours != null) for (Weather.Hour h : hours) if (h.hour == start + i) { hr = h; break; }
-            boolean rainy = hr != null && hr.prob >= Weather.RAIN_PROBABILITY;
+            boolean rainy = wet[i];
             hrHour[i].setText(hr == null ? "" : t.d(t.hourName(hr.hour, h24)));
             hrHour[i].setTextColor(rainy ? Tokens.PLASTER_100 : Tokens.MIST_400);
             // Build-12: the block carries the hour and its temperature only — the chances left the
-            // blocks. Rain reads as one blue band across the wet hours, each wet hour wearing the
-            // rain glyph at its top end so the span is visible inside the strip itself.
-            hrBody[i].setText(hr == null ? "" : t.d(hr.temp + "\u00b0"));
+            // blocks. Build-13 makes the wet hours stand out from across the room, as Mo asked:
+            // the brighter blue and a pale sky frame (the glow), the rain glyph at the top end,
+            // the bold bar under the whole stretch (RainBar), and — the one chance allowed back
+            // into the strip — the stretch's first block carries its probability, small and bold
+            // after the temperature. Taller wet blocks were the first idea; the strip's 46 cannot
+            // hold two line boxes in less, so the emphasis rides light and the bar instead.
+            if (hr == null) {
+                hrBody[i].setText("");
+            } else if (rainy && (i == 0 || !wet[i - 1])) {
+                String pct = " \u00b7 " + hr.prob + "%";
+                String full = t.d(hr.temp + "\u00b0" + pct);
+                SpannableString span = new SpannableString(full);
+                int at = full.length() - pct.length();
+                span.setSpan(new RelativeSizeSpan(0.78f), at, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                span.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                    at, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                hrBody[i].setText(span);
+            } else {
+                hrBody[i].setText(t.d(hr.temp + "\u00b0"));
+            }
             GradientDrawable g = new GradientDrawable();
             if (rainy) {
                 g.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
@@ -1053,6 +1125,7 @@ public class MainActivity extends Screen {
             }
             g.setCornerRadius(Ui.px(14));
             if (wxDay == 0 && hr != null && hr.hour == nowHour) g.setStroke(Ui.ipx(2), Tokens.GOLD_400);
+            else if (rainy) g.setStroke(Ui.ipx(2), 0xFF8FC7FF);
             hrBlock[i].setBackground(rainy
                 ? new GlyphBg(g, Glyphs.RAIN, 0xB3FFFFFF, 0.5f, GlyphBg.END_TOP, rtl) : g);
         }
@@ -1094,6 +1167,48 @@ public class MainActivity extends Screen {
         } else {
             rainPill.setText("");
             rainPill.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null);
+        }
+    }
+
+    /**
+     * The rainy stretches' underline (build-13): one bold bright bar under each run of wet blocks
+     * in the hourly strip, spanning the run's whole width — the gaps between its blocks included —
+     * so the rain window reads as a single object from across the room. Fed by renderHours with
+     * the strip's twelve wet flags; draws nothing on a dry day. Never focusable.
+     */
+    private static final class RainBar extends View {
+        private final boolean[] wet = new boolean[12];
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+        RainBar(Context c) {
+            super(c);
+            paint.setColor(0xFF4EA3E8);
+            setFocusable(false);
+        }
+
+        void setWet(boolean[] flags) {
+            boolean changed = false;
+            for (int i = 0; i < 12; i++) if (wet[i] != flags[i]) { wet[i] = flags[i]; changed = true; }
+            if (changed) invalidate();
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas cv) {
+            super.onDraw(cv);
+            float w = getWidth();
+            if (w == 0) return;
+            // The strip's own geometry: twelve blocks, an 8px gap between neighbours.
+            float blockW = (w - 11 * Ui.px(8)) / 12f;
+            float pitch = blockW + Ui.px(8);
+            float mid = getHeight() / 2f, half = Ui.px(2.5f);
+            int i = 0;
+            while (i < 12) {
+                if (!wet[i]) { i++; continue; }
+                int j = i;
+                while (j + 1 < 12 && wet[j + 1]) j++;
+                cv.drawRoundRect(i * pitch, mid - half, j * pitch + blockW, mid + half, half, half, paint);
+                i = j + 1;
+            }
         }
     }
 
@@ -1140,7 +1255,7 @@ public class MainActivity extends Screen {
         });
         b.setOnClickListener(v -> startActivity(new Intent(this, KidsStarsActivity.class)));
         nodeLabel[STARS] = t.starsRow();
-        placeTile(b, 1288, 366, 264, 56);
+        placeTile(b, 1288, 358, 264, 56);
         return b;
     }
 
@@ -1360,12 +1475,17 @@ public class MainActivity extends Screen {
         weather.setVisibility(showWeather ? View.VISIBLE : View.GONE);
         if (showWeather) {
             // Build-12: today's sun and air ride the same line — the current UV and the air's word,
-            // each only when the feed gave one.
+            // each only when the feed gave one. Build-13: the air's feel rides it too — the current
+            // humidity and wind, from the same fetch's new cache keys.
             String line = t.weatherLine(Weather.temp(this), Weather.rain(this));
             int uv = Weather.uvNow(this);
             if (uv >= 0) line += t.sep() + t.uvNow(uv);
             int aqi = Weather.aqiNow(this);
             if (aqi >= 0) line += t.sep() + t.airNow(aqi);
+            int hum = Weather.humNow(this);
+            if (hum >= 0) line += t.sep() + t.humNow(hum);
+            int wind = Weather.windNow(this);
+            if (wind >= 0) line += t.sep() + t.windNow(wind, Weather.windDir(this));
             weather.setText(t.d(line));
         }
         // The week panel: seven days from the same cached forecast, each card in its weather's colour,
@@ -1389,9 +1509,14 @@ public class MainActivity extends Screen {
                 wxDayNames[i] = name;
                 temps = d.max + "\u00b0 / " + d.min + "\u00b0";
                 // Build-12: chance and amount share the rain line, and the line under it is the day's
-                // strongest sun — same boxes, same sizes as build-11's four lines.
+                // strongest sun — same boxes, same sizes as build-11's four lines. Build-13: when the
+                // amount rides along, the word for rain gives way — measured against Alexandria
+                // Regular at the card's 20px, the full "Rain 98% · 15.3 mm" runs to 194 of the ~176
+                // the card leaves, and the unit was cut on the real TV ("0.7 mn"); the bare
+                // "98% · 15.3 mm" measures 143, and the worst the feed can make ("100% · 99.9 mm")
+                // 160. A chance with no amount keeps its word, as build-11 had it.
                 rainLine = d.prob < 0 ? "\u2014" : (t.ar ? "\u0627\u0644\u0645\u0637\u0631 " : "Rain ") + d.prob + (t.ar ? "\u066a" : "%");
-                if (d.mm >= 0.1) rainLine += t.sep() + mm(d.mm) + (t.ar ? " \u0645\u0645" : " mm");
+                if (d.mm >= 0.1) rainLine = d.prob + (t.ar ? "\u066a" : "%") + t.sep() + mm(d.mm) + (t.ar ? " \u0645\u0645" : " mm");
                 if (d.uv >= 0) uvLine = t.uvDay(d.uv);
             }
             wxName[i].setText(t.d(name));
@@ -1400,6 +1525,22 @@ public class MainActivity extends Screen {
             wxRain[i].setText(t.d(rainLine));
             wxUv[i].setText(t.d(uvLine));
             paintWxCard(i);
+        }
+        // The severe-weather warning (build-13): the feed's own daily codes — 95 thunderstorm,
+        // 96/99 thunderstorm with hail — over today first, then tomorrow (the week now leads with
+        // the real today, build-13, so its first two rows are the two days meant). Benign codes,
+        // no warning; the pill stands beside the Prayer stars button.
+        if (stormWarn != null) {
+            String warn = null;
+            if (week != null) {
+                for (int i = 0; i < Math.min(2, week.size()) && warn == null; i++) {
+                    int code = week.get(i).wcode;
+                    if (code == 96 || code == 99) warn = i == 0 ? t.hailToday() : t.hailTomorrow();
+                    else if (code == 95) warn = i == 0 ? t.stormToday() : t.stormTomorrow();
+                }
+            }
+            stormWarn.setVisibility(warn == null ? View.GONE : View.VISIBLE);
+            if (warn != null) stormWarn.setText(t.d(warn));
         }
         // The focused day's hours under the cards, and the dates rail down the side.
         renderHours();
@@ -1474,8 +1615,11 @@ public class MainActivity extends Screen {
                 g.setColors(new int[] {top, bottom});
                 glyphColor = ((past ? 0x73 : 0xE6) << 24) | (Tokens.PLASTER_100 & 0xFFFFFF);
             }
-            if (i == focusedCell) ring = Tokens.FOCUS_RING_COLOR;
-            if (ring != 0) g.setStroke(Ui.ipx(i == focusedCell ? 4 : 3), ring);
+            // Build-13: the held card's focus ring steps aside while the dates rail holds the
+            // remote, like the tiles' dress (see enterRail); the next prayer's gold ring stays.
+            boolean cellFocus = i == focusedCell && !railFocused;
+            if (cellFocus) ring = Tokens.FOCUS_RING_COLOR;
+            if (ring != 0) g.setStroke(Ui.ipx(cellFocus ? 4 : 3), ring);
             cell[i].setBackground(new GlyphBg(g, PRAYER_GLYPHS[i], glyphColor, 0.52f, GlyphBg.END_CENTRE, rtl));
             cellTag[i].setText(tag);
             cellName[i].setText(names[i]);
@@ -2057,8 +2201,9 @@ public class MainActivity extends Screen {
             return super.dispatchKeyEvent(e);
         }
         if (k == KeyEvent.KEYCODE_BACK) {
-            // Back out of the dates rail returns to Prayer stars (build-12); elsewhere on Home, Back
-            // returns focus to Prayer stars and never leaves Home.
+            // Back out of the dates rail returns to where it was entered from (build-12: Prayer
+            // stars; build-13: any right-edge tile); elsewhere on Home, Back returns focus to
+            // Prayer stars and never leaves Home.
             if (railFocused) {
                 if (e.getAction() == KeyEvent.ACTION_UP) exitRail();
                 return true;
@@ -2080,6 +2225,16 @@ public class MainActivity extends Screen {
         else if (rtl && key == KeyEvent.KEYCODE_DPAD_RIGHT) key = KeyEvent.KEYCODE_DPAD_LEFT;
         boolean left = key == KeyEvent.KEYCODE_DPAD_LEFT, right = key == KeyEvent.KEYCODE_DPAD_RIGHT;
         boolean up = key == KeyEvent.KEYCODE_DPAD_UP, down = key == KeyEvent.KEYCODE_DPAD_DOWN;
+        // The dates rail (build-12) holds the remote while it is in it: Up and Down walk its whole
+        // list, Left steps back out to wherever it was entered from (build-13), Right rests. It is
+        // read first (build-13): the rail can now be entered from a day card or a prayer card, and
+        // the real focus stays on that card — its own branch below would steal the keys back.
+        if (railFocused) {
+            if (up) moveRail(-1);
+            else if (down) moveRail(1);
+            else if (left) exitRail();
+            return;
+        }
         // The day cards are not nodes, and this map is the only road the remote travels: dispatchKeyEvent
         // takes every D-pad press, so the framework's focus search — the only thing that reads the cards'
         // nextFocus ids — never runs. Build-9 wired those ids and the panel stayed unreachable, Down from
@@ -2088,6 +2243,9 @@ public class MainActivity extends Screen {
         // pills over the panel, Down lands on the favourite under the card — the targets the ids name.
         int day = currentWxCard();
         if (day >= 0) {
+            // Build-13: the week's last card is the main column's right edge — Right there steps
+            // into the dates rail instead of resting, like every other right edge on the screen.
+            if (right && day == 6) { enterRail(wxCard[6]); return; }
             View to = left ? wxCard[Math.max(0, day - 1)] : right ? wxCard[Math.min(6, day + 1)]
                 : up ? nodes[STARS] : nodes[F0 + WX_DOWN[day]];
             if (to != null) to.requestFocus();
@@ -2099,7 +2257,7 @@ public class MainActivity extends Screen {
         int cellI = currentCell();
         if (cellI >= 0) {
             if (left) { if (cellI > 0) cell[cellI - 1].requestFocus(); }
-            else if (right) { if (cellI < 5) cell[cellI + 1].requestFocus(); }
+            else if (right) { if (cellI < 5) cell[cellI + 1].requestFocus(); else enterRail(cell[5]); }
             else if (down) nodes[STARS].requestFocus();
             else if (up) {
                 if (cellI == 4) nodes[RADIO].requestFocus();
@@ -2107,38 +2265,34 @@ public class MainActivity extends Screen {
             }
             return;
         }
-        // The dates rail (build-12) holds the remote while it is in it: Up and Down walk its whole
-        // list, Left steps back out to Prayer stars, Right rests.
-        if (railFocused) {
-            if (up) moveRail(-1);
-            else if (down) moveRail(1);
-            else if (left) exitRail();
-            return;
-        }
         int from = currentNode();
         if (from < 0) { nodes[STARS].requestFocus(); return; }
         int to = -1;
         switch (from) {
             case STARS:
-                if (right) { enterRail(); return; }
+                if (right) { enterRail(nodes[STARS]); return; }
                 to = up ? WIFI : -1;
                 break;
             case RADIO: to = right ? WIFI : down ? STARS : -1; break;
             case WIFI: to = left ? RADIO : right ? (nodes[INPUTS] != null ? INPUTS : NIGHT) : down ? STARS : -1; break;
             case INPUTS: to = left ? WIFI : right ? NIGHT : down ? F0 + 3 : -1; break;
             case NIGHT: to = left ? (nodes[INPUTS] != null ? INPUTS : WIFI) : right ? SETTINGS : down ? F0 + 3 : -1; break;
-            case SETTINGS: to = left ? NIGHT : down ? F0 + 3 : -1; break;
+            case SETTINGS:
+                // The header's last tile: Right has nowhere further to go but the rail (build-13).
+                if (right) { enterRail(nodes[SETTINGS]); return; }
+                to = left ? NIGHT : down ? F0 + 3 : -1;
+                break;
             default:
                 if (from >= F0 && from < M0) {
                     int i = from - F0;
                     if (left) to = i == 0 ? -1 : from - 1;
-                    else if (right) to = i == 3 ? -1 : from + 1;
+                    else if (right) { if (i == 3) { enterRail(nodes[from]); return; } to = from + 1; }
                     else if (up) { wxCard[WX_UP[i]].requestFocus(); return; }
                     else to = M0 + new int[] {0, 1, 3, 4}[i];
                 } else {
                     int i = from - M0;
                     if (left) to = i == 0 ? -1 : from - 1;
-                    else if (right) to = from == ALL ? -1 : from + 1;
+                    else if (right) { if (from == ALL) { enterRail(nodes[ALL]); return; } to = from + 1; }
                     else if (up) to = lastFav;
                     else to = -1;
                 }
@@ -2162,23 +2316,71 @@ public class MainActivity extends Screen {
     }
 
     /**
-     * Into the dates rail (build-12): Right from Prayer stars. The remote stays on the pill — the rail
-     * is a region, not a view — and move() reads railFocused while it lasts. The selection resumes
-     * where the session left it; a fresh start begins at the top.
+     * Into the dates rail (build-12: Right from Prayer stars; build-13: Right at any right edge of
+     * the screen — the last prayer card, the week's last day card, the header's Settings tile, the
+     * last favourite and the All apps tile — because Mo could only reach the rail from the one pill).
+     * The remote stays on the tile it came from — the rail is a region, not a view — and move() reads
+     * railFocused while it lasts. From Prayer stars the selection resumes where the session left it,
+     * as build-12 had it; from anywhere else the rail opens on the entry nearest the tile's height,
+     * so a press Right from the bottom rows lands near the bottom of the list, not back at its top.
      */
-    private void enterRail() {
+    private void enterRail(View from) {
         if (railList == null || railList.isEmpty()) return;
+        railFrom = from;
+        railHints = new ArrayList<>();
+        if (hints != null) for (int i = 0; i < hints.getChildCount(); i++)
+            railHints.add(((TextView) hints.getChildAt(i)).getText().toString());
+        if (from != nodes[STARS]) railSel = nearestRailRow(from);
         railFocused = true;
+        // Build-13: the tile the rail was entered from gives up its focus dress while the rail
+        // holds the remote — its ring beside the rail's gold selection read as two focuses at
+        // once on the real TV (the Prayer stars pill above all). The real focus never moves;
+        // exitRail hands the dress back.
+        if (from instanceof FocusTile) ((FocusTile) from).setRingHidden(true);
+        paintWxCards();
+        if (focusedCell >= 0) paintCell(focusedCell, now());
         renderDates(now());
         List<String> h = new ArrayList<>();
         h.add(t.hintBackHome());
         setHints(hints, h);
     }
 
-    /** Out of the rail, back to Prayer stars: the rail renders from the top again, selection kept. */
+    /** The rail entry nearest a view's vertical centre, among the rows the rail shows at rest. */
+    private int nearestRailRow(View from) {
+        if (from == null || railList == null || railList.isEmpty()) return railSel;
+        int[] loc = new int[2];
+        from.getLocationInWindow(loc);
+        int centre = loc[1] + from.getHeight() / 2;
+        int best = 0, bestOff = Integer.MAX_VALUE;
+        for (int r = 0; r < 9 && r < railList.size(); r++) {
+            if (occBlock[r] == null) continue;
+            occBlock[r].getLocationInWindow(loc);
+            int off = Math.abs(loc[1] + occBlock[r].getHeight() / 2 - centre);
+            if (off < bestOff) { bestOff = off; best = r; }
+        }
+        return best;
+    }
+
+    /**
+     * Out of the rail (build-12: back to Prayer stars; build-13: back to the tile it was entered
+     * from, with that tile's hints — the real focus never left it). The rail renders from the top
+     * again, selection kept; Prayer stars keeps its build-12 road home.
+     */
     private void exitRail() {
         railFocused = false;
         renderDates(now());
+        View back = railFrom;
+        railFrom = null;
+        // The entered-from tile takes its focus dress back (build-13; see enterRail).
+        if (back instanceof FocusTile) ((FocusTile) back).setRingHidden(false);
+        paintWxCards();
+        if (focusedCell >= 0) paintCell(focusedCell, now());
+        if (back != null && back != nodes[STARS]) {
+            if (railHints != null) setHints(hints, railHints);
+            railHints = null;
+            return;
+        }
+        railHints = null;
         onNodeFocused(STARS);
     }
 

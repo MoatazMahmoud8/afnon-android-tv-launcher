@@ -11,17 +11,18 @@ import android.view.View;
 import java.util.List;
 
 /**
- * The news ticker (build-12): a slim bar in the spare band under the home content — a solid "ABC NEWS"
- * tag at the start side and the headlines drifting past it the other way. The drift is measured once
- * from the joined headline string and advanced by elapsed time on a 50ms invalidate, never by layout;
- * nothing here takes focus or a press.
+ * The news ticker (build-12; build-13 made it a size a couch can read — at 36px tall with 20px
+ * headlines Mo could not make it out across the room): a bar under the home content — a solid
+ * "ABC NEWS" tag at the start side and the headlines drifting past it the other way. The drift is
+ * measured once from the joined headline string and advanced by elapsed time on a 50ms invalidate,
+ * never by layout; nothing here takes focus or a press.
  *
- * <p>Geometry is the caller's: the bar is 36px tall and its top sits 6px clear of the MORE row's
+ * <p>Geometry is the caller's: the bar is 72px tall and its top sits 6px clear of the MORE row's
  * focus ring. In RTL the tag takes the right side and the drift runs right-to-left.
  */
 final class Ticker extends View {
 
-    private static final float SPEED = 42f; // px per second: a headline crosses in about a minute
+    private static final float SPEED = 60f; // px per second at 34px text: brisk, still easy to follow
     private static final String SEP = " \u2022 ";
 
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -41,14 +42,14 @@ final class Ticker extends View {
         setFocusable(false);
         setClickable(false);
         text.setTypeface(face);
-        text.setTextSize(20);
+        text.setTextSize(34);
         text.setColor(Color.WHITE);
         tagBg.setColor(Tokens.GOLD_400);
         tagText.setTypeface(face);
-        tagText.setTextSize(17);
+        tagText.setTextSize(26);
         tagText.setColor(Tokens.LAPIS_950);
         tagText.setFakeBoldText(true);
-        tagWidth = tagText.measureText("ABC NEWS") + 24;
+        tagWidth = tagText.measureText("ABC NEWS") + 34;
     }
 
     /** New headlines: remeasure once, restart the drift from the tag. A no-op when nothing changed. */
@@ -87,7 +88,7 @@ final class Ticker extends View {
         }
         cv.drawRect(tagRect, tagBg);
         float tagBaseline = h / 2f - (tagText.ascent() + tagText.descent()) / 2f;
-        cv.drawText("ABC NEWS", tagRect.left + 12, tagBaseline, tagText);
+        cv.drawText("ABC NEWS", tagRect.left + 17, tagBaseline, tagText);
         postInvalidateDelayed(50);
     }
 }

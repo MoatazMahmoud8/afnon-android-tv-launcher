@@ -662,6 +662,30 @@ final class Text {
     /** The header's air line (build-12): "Air Good". */
     String airNow(int aqi) { return (ar ? "\u0627\u0644\u0647\u0648\u0627\u0621 " : "Air ") + aqiCategory(aqi); }
 
+    /** The header's current humidity (build-13): "Humidity 62%". */
+    String humNow(int pct) { return (ar ? "\u0627\u0644\u0631\u0637\u0648\u0628\u0629 " : "Humidity ") + pct + (ar ? "\u066a" : "%"); }
+
+    /** The compass point a wind direction in degrees names (build-13). */
+    String compass(int deg) {
+        String[] en = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+        String[] eg = {"\u0634\u0645\u0627\u0644", "\u0634\u0645\u0627\u0644 \u0634\u0631\u0642", "\u0634\u0631\u0642", "\u062c\u0646\u0648\u0628 \u0634\u0631\u0642",
+            "\u062c\u0646\u0648\u0628", "\u062c\u0646\u0648\u0628 \u063a\u0631\u0628", "\u063a\u0631\u0628", "\u0634\u0645\u0627\u0644 \u063a\u0631\u0628"};
+        int i = (int) Math.round((((deg % 360) + 360) % 360) / 45.0) % 8;
+        return ar ? eg[i] : en[i];
+    }
+
+    /** The header's current wind (build-13): "Wind 18 km/h NE"; no direction when the feed gave none. */
+    String windNow(int kmh, int deg) {
+        String s = (ar ? "\u0627\u0644\u0631\u064a\u0627\u062d " : "Wind ") + kmh + (ar ? " \u0643\u0645/\u0633" : " km/h");
+        return deg < 0 ? s : s + " " + compass(deg);
+    }
+
+    /** The severe-weather warnings (build-13), read straight off the feed's own codes (95/96/99). */
+    String stormToday() { return ar ? "\u26a0 \u0639\u0648\u0627\u0635\u0641 \u0631\u0639\u062f\u064a\u0629 \u0627\u0644\u064a\u0648\u0645" : "\u26a0 Thunderstorm today"; }
+    String stormTomorrow() { return ar ? "\u26a0 \u0639\u0648\u0627\u0635\u0641 \u0631\u0639\u062f\u064a\u0629 \u063a\u062f\u064b\u0627" : "\u26a0 Thunderstorm tomorrow"; }
+    String hailToday() { return ar ? "\u26a0 \u0627\u062d\u062a\u0645\u0627\u0644 \u0628\u064e\u0631\u064e\u062f \u0627\u0644\u064a\u0648\u0645" : "\u26a0 Hail possible today"; }
+    String hailTomorrow() { return ar ? "\u26a0 \u0627\u062d\u062a\u0645\u0627\u0644 \u0628\u064e\u0631\u064e\u062f \u063a\u062f\u064b\u0627" : "\u26a0 Hail possible tomorrow"; }
+
     /** What OK does on a held prayer card (build-12): mute that prayer's next call, or give it back. */
     String muteHint(String name, boolean muted) {
         return ar ? (muted ? "\u062a\u0634\u063a\u064a\u0644 \u0623\u0630\u0627\u0646 " + name + " \u0627\u0644\u0642\u0627\u062f\u0645" : "\u0643\u062a\u0645 \u0623\u0630\u0627\u0646 " + name + " \u0627\u0644\u0642\u0627\u062f\u0645")
