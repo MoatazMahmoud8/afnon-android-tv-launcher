@@ -579,6 +579,9 @@ final class Text {
     /** The hourly strip's label ("Today — Hourly"). */
     String hourlyTitle() { return ar ? "اليوم — بالساعة" : "Today — Hourly"; }
 
+    /** The hourly strip's label on a day that is not today ("Saturday — Hourly"). */
+    String hourlyTitle(String dayName) { return ar ? dayName + " — بالساعة" : dayName + " — Hourly"; }
+
     /** "Rain starts 3 PM — stops 6 PM": the pill over Home's hourly strip. Digits are the caller's. */
     String rainStartsStops(int from, int to, boolean h24) {
         return ar ? "المطر يبدأ " + hourLabel(from, h24) + " — ويقف " + hourLabel(to, h24)
@@ -587,6 +590,9 @@ final class Text {
 
     /** The hourly pill on a dry day. */
     String noRainToday() { return ar ? "لا مطر اليوم" : "No rain today"; }
+
+    /** The hourly pill on a dry day that is not today. */
+    String noRainDay() { return ar ? "لا مطر" : "No rain"; }
 
     /** Home's world clocks, west to east: Cairo, Riyadh, Dubai, Perth. */
     String[] worldNames() {
@@ -599,6 +605,24 @@ final class Text {
         if (days <= 0) return name + (ar ? " · اليوم" : " · today");
         if (days == 1) return name + (ar ? " · بكرة" : " · tomorrow");
         return name + (ar ? " · بعد " + days + " يوم" : " · in " + days + " days");
+    }
+
+    /** Home's important-dates rail: its title. */
+    String datesTitle() { return ar ? "تواريخ مهمة" : "Important dates"; }
+
+    /** The rail's Islamic occasions, worked out from the Hijri calendar. */
+    String ramadanBegins() { return ar ? "بداية رمضان" : "Ramadan begins"; }
+    String eidFitr() { return ar ? "عيد الفطر" : "Eid al-Fitr"; }
+    String eidAdha() { return ar ? "عيد الأضحى" : "Eid al-Adha"; }
+
+    /** The rail's mark on a Hijri occasion's date: from the calendar, so the moon has the last word. */
+    String expectedTag() { return ar ? "متوقع" : "expected"; }
+
+    /** The rail's countdown on its own: "today", "tomorrow", "in 62 days". */
+    String countdown(int days) {
+        if (days <= 0) return ar ? "اليوم" : "today";
+        if (days == 1) return ar ? "بكرة" : "tomorrow";
+        return ar ? "بعد " + days + " يوم" : "in " + days + " days";
     }
 
     String kahfRow() { return ar ? "سورة الكهف صباح الجمعة" : "Surat al-Kahf on Friday morning"; }

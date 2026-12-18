@@ -18,10 +18,12 @@ import java.util.Locale;
 /**
  * Home's weather (Settings → Display → Today's weather), from Open-Meteo (no key): the current temperature
  * and today's rain chance in the week panel's header, the seven-day panel (each day's rain chance and amount,
- * and its warmest and coldest), and today's hourly strip (each hour's temperature and rain chance, and the
- * hours today's rain runs). Fetched at most once every three hours and cached in the settings — except that a
- * cache with no week in it (an older build's, or a first run) is fetched again at once, so the panel never
- * waits out the three hours for its first week. Offline it fails silently and the last reading stays on screen.
+ * and its warmest and coldest), and the hourly strip (each hour's temperature and rain chance, and the hours
+ * the rain runs) for whichever of the seven days has the viewer's eye — the strip follows the focused day
+ * card, so every day's hours are cached, not only today's. Fetched at most once every three hours and cached
+ * in the settings — except that a cache with no week in it (an older build's, or a first run) is fetched again
+ * at once, so the panel never waits out the three hours for its first week. Offline it fails silently and the
+ * last reading stays on screen.
  *
  * <p>The feed is a single method ({@link #forecastUrl}) answering in Open-Meteo's JSON shape, so a Bureau of
  * Meteorology feed can take its place later by being read into the same shape; Open-Meteo is the source that
@@ -100,7 +102,20 @@ final class Weather {
 
     /** Today's cached hours (0–23, in order), or null before the first successful fetch that brought them. */
     static List<Hour> hours(Context c) {
-        String saved = Prefs.of(c).getString("wx_hours", null);
+        return parseHours(Prefs.of(c).getString("wx_hours", null));
+    }
+
+    /**
+     * One of the week's cached hours: day 0 is today (the same reading as {@link #hours}), 1 is tomorrow,
+     * and so on to 6. Null before a fetch has brought that day's hours — a cache from before build-9 holds
+     * only today's, and {@link #refresh} fetches again at once to fill the rest.
+     */
+    static List<Hour> hoursFor(Context c, int day) {
+        if (day <= 0) return hours(c);
+        return parseHours(Prefs.of(c).getString("wx_hours_" + day, null));
+    }
+
+    private static List<Hour> parseHours(String saved) {
         if (saved == null) return null;
         List<Hour> out = new ArrayList<>();
         for (String row : saved.split(";")) {
@@ -125,16 +140,24 @@ final class Weather {
         return Prefs.of(c).getInt("wx_rain_to", -1);
     }
 
+    /** One day's rain window, {the hour the rain starts, the hour after it stops}; {-1, -1} on a dry day. */
+    static int[] rainWindowFor(Context c, int day) {
+        if (day <= 0) return new int[] {rainFrom(c), rainTo(c)};
+        SharedPreferences p = Prefs.of(c);
+        return new int[] {p.getInt("wx_rain_from_" + day, -1), p.getInt("wx_rain_to_" + day, -1)};
+    }
+
     /**
-     * Starts a fetch when the cache is stale, or at once when it holds no week (or no hours) yet — an older
-     * build's cache, or a first run: the panel must not wait out the three hours for its first week.
+     * Starts a fetch when the cache is stale, or at once when it holds no week (or no hours, or only today's
+     * hours) yet — an older build's cache, or a first run: the panel must not wait out the three hours for
+     * its first week, nor the strip for the other days' hours.
      * A no-op while one runs or the weather is off.
      */
     static void refresh(Context c) {
         if (!Prefs.weather(c) || fetching) return;
         SharedPreferences p = Prefs.of(c);
         boolean fresh = System.currentTimeMillis() - p.getLong("wx_at", 0) < CACHE_MS;
-        if (fresh && p.contains("wx_week") && p.contains("wx_hours")) return;
+        if (fresh && p.contains("wx_week") && p.contains("wx_hours") && p.contains("wx_hours_6")) return;
         fetching = true;
         Context app = c.getApplicationContext();
         new Thread(() -> {
@@ -193,25 +216,37 @@ final class Weather {
                 edit.putInt("wx_rain", rain);
                 edit.putString("wx_week", week.toString());
                 JSONObject hourly = json.optJSONObject("hourly");
-                int[] window = rainWindow(hourly, dates.getString(0));
-                edit.putInt("wx_rain_from", window[0]);
-                edit.putInt("wx_rain_to", window[1]);
-                edit.putString("wx_hours", hours(hourly, dates.getString(0)));
+                // Every day's hours and rain window, not only today's: the hourly feed already carries the
+                // whole week, and Home's strip follows whichever day card has the focus.
+                for (int i = 0; i < dates.length(); i++) {
+                    String date = dates.getString(i);
+                    int[] window = rainWindow(hourly, date);
+                    String dayHours = hours(hourly, date);
+                    edit.putInt("wx_rain_from_" + i, window[0]);
+                    edit.putInt("wx_rain_to_" + i, window[1]);
+                    if (dayHours == null) edit.remove("wx_hours_" + i);
+                    else edit.putString("wx_hours_" + i, dayHours);
+                    if (i == 0) {
+                        edit.putInt("wx_rain_from", window[0]);
+                        edit.putInt("wx_rain_to", window[1]);
+                        edit.putString("wx_hours", dayHours);
+                    }
+                }
                 edit.putLong("wx_at", System.currentTimeMillis()).apply();
             } finally {
                 conn.disconnect();
             }
         } catch (Exception e) {
             // Offline or a bad answer: try again in 15 minutes, and keep any older reading on screen.
-            if (!has(c) || week(c) == null || hours(c) == null) {
+            if (!has(c) || week(c) == null || hours(c) == null || hoursFor(c, 6) == null) {
                 p.edit().putLong("wx_at", System.currentTimeMillis() - CACHE_MS + 900_000L).apply();
             }
         }
     }
 
     /**
-     * Today's hours for the strip, cached as "hour|temperature|chance" rows: every hour the feed gives for
-     * today (its times are the city's own, "2026-12-19T14:00"), or null when it gave none.
+     * One day's hours for the strip, cached as "hour|temperature|chance" rows: every hour the feed gives for
+     * that date (its times are the city's own, "2026-12-19T14:00"), or null when it gave none.
      */
     private static String hours(JSONObject hourly, String today) {
         try {
@@ -236,8 +271,9 @@ final class Weather {
     }
 
     /**
-     * Today's first and last rainy hours in the hourly feed (its times are the city's own, "2026-12-19T14:00"):
-     * {the hour the rain starts, the hour after it stops}, or {-1, -1} when no hour today is rainy.
+     * One day's first and last rainy hours in the hourly feed (its times are the city's own,
+     * "2026-12-19T14:00"): {the hour the rain starts, the hour after it stops}, or {-1, -1} when no hour
+     * that day is rainy.
      */
     private static int[] rainWindow(JSONObject hourly, String today) {
         int[] none = {-1, -1};
