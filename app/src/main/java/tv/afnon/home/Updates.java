@@ -10,11 +10,16 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
 
 /**
  * Settings → Device → Afnon updates. Afnon talks to GitHub only when someone presses OK on that row: once to read
@@ -34,7 +39,7 @@ final class Updates {
     /** Why the last step failed: GitHub unreachable, the download broke, or Android refused the install. */
     static final int OFFLINE = 0, DOWNLOAD = 1, REFUSED = 2;
 
-    private static final String REPO = "egyjs/afnon-android-tv-launcher";
+    private static final String REPO = "MoatazMahmoud8/afnon-android-tv-launcher";
     private static final String LATEST_URL = "https://github.com/" + REPO + "/releases/latest";
 
     private static final Handler main = new Handler(Looper.getMainLooper());
@@ -145,7 +150,8 @@ final class Updates {
                 if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
                 id = pi.createSession(p);
                 try (PackageInstaller.Session s = pi.openSession(id)) {
-                    download(s, "https://github.com/" + REPO + "/releases/download/" + tag + "/afnon.apk");
+                    String digest = download(s, "https://github.com/" + REPO + "/releases/download/" + tag + "/afnon.apk");
+                    verifyChecksum(tag, digest);
                     set(INSTALLING);
                     int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
                     PendingIntent done = PendingIntent.getBroadcast(c, id, new Intent(c, Result.class), flags);
@@ -165,8 +171,8 @@ final class Updates {
         }, "afnon-update-download").start();
     }
 
-    /** Streams the APK into the session, with the row's percentage. */
-    private static void download(PackageInstaller.Session s, String url) throws IOException {
+    /** Streams the APK into the session, with the row's percentage; returns its SHA-256 hex, or null. */
+    private static String download(PackageInstaller.Session s, String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(20_000);
         c.setReadTimeout(30_000);
@@ -174,11 +180,18 @@ final class Updates {
             if (c.getResponseCode() != 200) throw new IOException("GitHub answered " + c.getResponseCode());
             long total = c.getContentLengthLong(), done = 0;
             int shown = -1;
+            MessageDigest md;
+            try {
+                md = MessageDigest.getInstance("SHA-256");
+            } catch (NoSuchAlgorithmException e) {
+                md = null;
+            }
             try (InputStream in = c.getInputStream(); OutputStream out = s.openWrite("afnon.apk", 0, total)) {
                 byte[] buf = new byte[64 * 1024];
                 int n;
                 while ((n = in.read(buf)) > 0) {
                     out.write(buf, 0, n);
+                    if (md != null) md.update(buf, 0, n);
                     done += n;
                     int pct = total > 0 ? (int) (done * 100 / total) : 0;
                     if (pct != shown) {
@@ -192,8 +205,48 @@ final class Updates {
                 s.fsync(out);
             }
             if (total > 0 && done != total) throw new IOException("Download cut short");
+            if (md == null) return null;
+            StringBuilder hex = new StringBuilder(64);
+            for (byte b : md.digest()) hex.append(String.format(Locale.ROOT, "%02x", b));
+            return hex.toString();
         } finally {
             c.disconnect();
+        }
+    }
+
+    /**
+     * If the release publishes afnon.apk.sha256 beside the APK, the download must match it, or the install is
+     * refused (the session is abandoned by the caller's catch). A release with no checksum file keeps the old
+     * behaviour: Android's own signature check still guards the install.
+     */
+    private static void verifyChecksum(String tag, String digest) throws IOException {
+        if (digest == null) return;
+        String text = fetchText("https://github.com/" + REPO + "/releases/download/" + tag + "/afnon.apk.sha256");
+        if (text == null) return;
+        String expected = text.trim().split("\\s+")[0].toLowerCase(Locale.ROOT);
+        if (expected.length() == 64 && !expected.equals(digest)) throw new IOException("Checksum mismatch");
+    }
+
+    /** A small text file from GitHub, or null when it isn't there. */
+    private static String fetchText(String url) {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(15_000);
+            c.setReadTimeout(20_000);
+            try {
+                if (c.getResponseCode() != 200) return null;
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                try (InputStream in = c.getInputStream()) {
+                    byte[] buf = new byte[16 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+                return new String(out.toByteArray(), StandardCharsets.UTF_8);
+            } finally {
+                c.disconnect();
+            }
+        } catch (IOException e) {
+            return null;
         }
     }
 
