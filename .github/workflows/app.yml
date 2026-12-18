@@ -24,8 +24,9 @@ jobs:
       - name: Fetch adhan recordings (not committed; see tools/fetch-adhans.sh)
         run: bash tools/fetch-adhans.sh
       - name: Fetch spoken reminder clips (Egyptian voice)
+        continue-on-error: true
         run: |
-          pip install --quiet edge-tts
+          python3 -m pip install --quiet --user edge-tts || python3 -m pip install --quiet --break-system-packages edge-tts
           VOICE=ar-EG-ShakirNeural bash tools/fetch-announce.sh
       - run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
