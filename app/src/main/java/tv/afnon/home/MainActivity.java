@@ -1719,14 +1719,27 @@ public class MainActivity extends Screen {
     private void move(int key) {
         if (rtl && key == KeyEvent.KEYCODE_DPAD_LEFT) key = KeyEvent.KEYCODE_DPAD_RIGHT;
         else if (rtl && key == KeyEvent.KEYCODE_DPAD_RIGHT) key = KeyEvent.KEYCODE_DPAD_LEFT;
-        int from = currentNode();
-        if (from < 0) { nodes[ARCH].requestFocus(); return; }
         boolean left = key == KeyEvent.KEYCODE_DPAD_LEFT, right = key == KeyEvent.KEYCODE_DPAD_RIGHT;
         boolean up = key == KeyEvent.KEYCODE_DPAD_UP, down = key == KeyEvent.KEYCODE_DPAD_DOWN;
+        // The day cards are not nodes, and this map is the only road the remote travels: dispatchKeyEvent
+        // takes every D-pad press, so the framework's focus search — the only thing that reads the cards'
+        // nextFocus ids — never runs. Build-9 wired those ids and the panel stayed unreachable, Down from
+        // the pills still landing on the first favourite. So the road along the week and out of it is drawn
+        // here like every other road: Left and Right walk the cards and rest at the ends, Up returns to the
+        // pills over the panel, Down lands on the favourite under the card — the targets the ids name.
+        int day = currentWxCard();
+        if (day >= 0) {
+            View to = left ? wxCard[Math.max(0, day - 1)] : right ? wxCard[Math.min(6, day + 1)]
+                : up ? nodes[day <= 3 ? ARCH : STARS] : nodes[F0 + WX_DOWN[day]];
+            if (to != null) to.requestFocus();
+            return;
+        }
+        int from = currentNode();
+        if (from < 0) { nodes[ARCH].requestFocus(); return; }
         int to = -1;
         switch (from) {
-            case ARCH: to = right ? STARS : up ? RADIO : down ? F0 : -1; break;
-            case STARS: to = left ? ARCH : up ? WIFI : down ? F0 + 1 : -1; break;
+            case ARCH: to = right ? STARS : up ? RADIO : -1; break;
+            case STARS: to = left ? ARCH : up ? WIFI : -1; break;
             case RADIO: to = right ? WIFI : down ? ARCH : -1; break;
             case WIFI: to = left ? RADIO : right ? (nodes[INPUTS] != null ? INPUTS : NIGHT) : down ? STARS : -1; break;
             case INPUTS: to = left ? WIFI : right ? NIGHT : down ? F0 + 3 : -1; break;
@@ -1737,7 +1750,7 @@ public class MainActivity extends Screen {
                     int i = from - F0;
                     if (left) to = i == 0 ? ARCH : from - 1;
                     else if (right) to = i == 3 ? -1 : from + 1;
-                    else if (up) to = i == 3 ? STARS : ARCH;
+                    else if (up) { wxCard[WX_UP[i]].requestFocus(); return; }
                     else to = M0 + new int[] {0, 1, 3, 4}[i];
                 } else {
                     int i = from - M0;
@@ -1747,12 +1760,21 @@ public class MainActivity extends Screen {
                     else to = -1;
                 }
         }
+        // Down from the pills over the panel lands on the day being browsed (today until a card is held).
+        if (down && (from == ARCH || from == STARS)) { wxCard[wxDay].requestFocus(); return; }
         if (to >= 0 && nodes[to] != null) nodes[to].requestFocus();
     }
 
     private int currentNode() {
         View f = getCurrentFocus();
         for (int i = 0; i < NODES; i++) if (nodes[i] == f) return i;
+        return -1;
+    }
+
+    /** The day card holding the remote's focus, or -1: the cards are not nodes, so currentNode misses them. */
+    private int currentWxCard() {
+        View f = getCurrentFocus();
+        for (int i = 0; i < 7; i++) if (wxCard[i] == f) return i;
         return -1;
     }
 
