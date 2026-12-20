@@ -6,6 +6,7 @@ import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -75,6 +76,13 @@ public class NowActivity extends Screen {
     private boolean adhanStarted, callDone;
     /** The put-back (CallRestore.back) has run for this call. */
     private boolean endHandled;
+    /** The adhan player has had its one retry after an error (build-15); it is never retried twice. */
+    private boolean adhanRetried;
+    /** The one retry of a failed adhan, a moment after its error (build-15); see startAdhan. */
+    private final Runnable adhanRetry = () -> {
+        if (isFinishing()) return;
+        startAdhan();
+    };
 
     private final Runnable autoClose = this::finish;
 
@@ -298,6 +306,7 @@ public class NowActivity extends Screen {
     // ---------------------------------------------------------------- adhan
 
     private void startAdhan() {
+        tick.removeCallbacks(adhanRetry);
         stopAdhan();
         AudioManager am = getSystemService(AudioManager.class);
         // Takes the sound from the video underneath, which pauses or ducks until the call is closed.
@@ -311,11 +320,31 @@ public class NowActivity extends Screen {
         player = Adhans.play(this, Prefs.voice(this, prayer == PrayerDay.FAJR));
         adhanStarted = player != null;
         callDone = false;
-        if (player != null) player.setOnCompletionListener(mp -> {
-            callDone = true;
-            stopAdhan();
-            afterAdhan();
-        });
+        if (player != null) {
+            player.setOnCompletionListener(mp -> {
+                callDone = true;
+                stopAdhan();
+                afterAdhan();
+            });
+            player.setOnErrorListener((mp, what, extra) -> {
+                // An error is not the adhan's end (build-15): on this firmware the player dies
+                // seconds in, and with no error listener the framework passed the error to the
+                // completion listener, so the call was marked done and a following stop finished
+                // the screen, unheard. Consume the error, and try once more with a fresh player;
+                // a second failure ends the call the way a completion would.
+                Log.e("AfnonAdhan", "player error what=" + what + " extra=" + extra);
+                if (!adhanRetried) {
+                    adhanRetried = true;
+                    stopAdhan();
+                    tick.postDelayed(adhanRetry, 1500);
+                } else {
+                    callDone = true;
+                    stopAdhan();
+                    afterAdhan();
+                }
+                return true;
+            });
+        }
         updatePlayLabel();
     }
 
@@ -382,22 +411,25 @@ public class NowActivity extends Screen {
 
     /**
      * Leaving the screen (Home, another app) ends the call: no adhan playing behind something else.
-     * A call the alarm opened is the exception (build-14): being stopped does not finish it until the
-     * call is done — the pause a sleeping TV deals a screen it has only half woken lands here within a
-     * moment, before the adhan has sounded, and build-13 finished itself on it and stayed silent. Such
-     * a call ends on its own course (the adhan's end, the auto-close), or by Back and Dismiss, which
-     * finish directly.
+     * A call the alarm opened is the exception, and (build-15) it never finishes from here at all: it
+     * ends only by Back or Dismiss, by the auto-close timer, or by running its full course (the
+     * adhan, the iqama countdown, the adhkar). A transient stop — the pause a half-woken TV deals a
+     * screen, another screen passing over — must never kill it, not even after the adhan has ended:
+     * the put-back (CallRestore.back) runs in onDestroy and must happen at the call's proper end, not
+     * when the firmware happens to stop the screen. Build-14 still let a call marked done finish
+     * here, and a player error had marked the standby call done, so it died on the pause after all.
      */
     @Override
     protected void onStop() {
         super.onStop();
         if (isChangingConfigurations()) return;
-        if (!alarmCall || callDone) finish();
+        if (!alarmCall) finish();
     }
 
     @Override
     protected void onDestroy() {
         tick.removeCallbacks(autoClose);
+        tick.removeCallbacks(adhanRetry);
         stopAdhan();
         if (cpuLock != null && cpuLock.isHeld()) cpuLock.release();
         cpuLock = null;

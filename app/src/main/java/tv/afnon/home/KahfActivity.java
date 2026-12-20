@@ -6,6 +6,7 @@ import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.ViewGroup;
@@ -45,6 +46,13 @@ public class KahfActivity extends Screen {
     private boolean surahStarted;
     /** The put-back (CallRestore.back) has run. */
     private boolean endHandled;
+    /** The surah player has had its one retry after an error (build-15); it is never retried twice. */
+    private boolean surahRetried;
+    /** The one retry of a failed surah, a moment after its error (build-15); see startSurah. */
+    private final Runnable surahRetry = () -> {
+        if (isFinishing()) return;
+        startSurah();
+    };
 
     /**
      * The wake treatment, the call screen's own (build-14): shown over the keyguard with the screen
@@ -160,6 +168,7 @@ public class KahfActivity extends Screen {
     // ---------------------------------------------------------------- playback
 
     private void startSurah() {
+        tick.removeCallbacks(surahRetry);
         stopSurah();
         surahStarted = false;
         AudioManager am = getSystemService(AudioManager.class);
@@ -184,7 +193,15 @@ public class KahfActivity extends Screen {
         });
         mp.setOnCompletionListener(p -> finish());
         mp.setOnErrorListener((p, what, extra) -> {
-            finish();
+            // An error is not the surah's end (build-15): consume it and try once more with a fresh
+            // player, as the call screen does with the adhan; a second failure closes the screen.
+            Log.e("AfnonKahf", "player error what=" + what + " extra=" + extra);
+            if (!surahRetried) {
+                surahRetried = true;
+                tick.postDelayed(surahRetry, 1500);
+            } else {
+                finish();
+            }
             return true;
         });
         try {
@@ -271,6 +288,7 @@ public class KahfActivity extends Screen {
 
     @Override
     protected void onDestroy() {
+        tick.removeCallbacks(surahRetry);
         stopSurah();
         if (cpuLock != null && cpuLock.isHeld()) cpuLock.release();
         cpuLock = null;

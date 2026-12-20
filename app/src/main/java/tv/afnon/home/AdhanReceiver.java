@@ -54,7 +54,11 @@ public class AdhanReceiver extends BroadcastReceiver {
         // back this way when the call ends — asleep again, or the interrupted video playing again
         // (CallRestore). In the intent, and in prefs in case the screen is remade without it.
         boolean playing = playing(c);
-        boolean off = wake(c);
+        // The screen's own last word (build-15), read before anything is woken: this alarm has
+        // already made the set interactive by the time the receiver runs, so wake()'s answer alone
+        // would call a sleeping TV awake. RemoteKeys keeps the setting from the screen broadcasts.
+        boolean screenOff = Prefs.of(c).getBoolean("screen_off", false);
+        boolean off = wake(c) || screenOff;
         CallRestore.record(c, "call", off, playing);
         Intent open = new Intent(c, NowActivity.class)
             .putExtra("prayer", prayer)
@@ -104,7 +108,9 @@ public class AdhanReceiver extends BroadcastReceiver {
         if (!Prefs.kahf(c)) return;
         // Found as the adhan finds it, and put back the same way when the surah ends (CallRestore).
         boolean playing = playing(c);
-        boolean off = wake(c);
+        // As the adhan finds it (build-15): the screen's last word counts too, read before the wake.
+        boolean screenOff = Prefs.of(c).getBoolean("screen_off", false);
+        boolean off = wake(c) || screenOff;
         CallRestore.record(c, "kahf", off, playing);
         Intent open = new Intent(c, KahfActivity.class)
             .putExtra("wake_volume", AdhanScheduler.KAHF_VOLUME)

@@ -3,8 +3,11 @@ package tv.afnon.home;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
@@ -55,6 +58,26 @@ public class RemoteKeys extends AccessibilityService {
      */
     private static final String PREF_ON = "remote_on";
 
+    /** Whether {@link #screenState} is registered; onServiceConnected can run again on a rebind. */
+    private boolean screenStateRegistered;
+    /**
+     * The screen's last word on itself (build-15): the "screen_off" setting, true from ACTION_SCREEN_OFF
+     * until ACTION_SCREEN_ON. AdhanReceiver reads it to know how the TV was found — a wakeup alarm has
+     * already made the set interactive by the time the receiver runs, so the receiver's own isInteractive
+     * answer would call a sleeping TV awake, and the call would take neither the quiet volume nor the
+     * way back to sleep.
+     */
+    private final BroadcastReceiver screenState = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
+                Prefs.of(RemoteKeys.this).edit().putBoolean("screen_off", true).apply();
+            } else if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
+                Prefs.of(RemoteKeys.this).edit().putBoolean("screen_off", false).apply();
+            }
+        }
+    };
+
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
@@ -69,6 +92,14 @@ public class RemoteKeys extends AccessibilityService {
         // The standby alarms (AdhanScheduler), (re)armed whenever the service starts: a force-stop or a
         // settings change can't leave the TV without them.
         AdhanScheduler.sync(this);
+        // The screen state the receiver above keeps (build-15).
+        if (!screenStateRegistered) {
+            IntentFilter screenFilter = new IntentFilter();
+            screenFilter.addAction(Intent.ACTION_SCREEN_OFF);
+            screenFilter.addAction(Intent.ACTION_SCREEN_ON);
+            registerReceiver(screenState, screenFilter);
+            screenStateRegistered = true;
+        }
     }
 
     /** The button table: the saved one, else {@link #APP_KEYS}. */
@@ -196,6 +227,14 @@ public class RemoteKeys extends AccessibilityService {
         if (running == this) running = null;
         if (watch != null) watch.stop();
         watch = null;
+        if (screenStateRegistered) {
+            try {
+                unregisterReceiver(screenState);
+            } catch (IllegalArgumentException ignored) {
+                // Already gone with the service; nothing to put back.
+            }
+            screenStateRegistered = false;
+        }
         super.onDestroy();
     }
 
