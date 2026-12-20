@@ -3,6 +3,7 @@ package tv.afnon.home;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.os.PowerManager;
 
 /**
@@ -49,10 +50,17 @@ public class AdhanReceiver extends BroadcastReceiver {
         String key = prayer + ":" + at;
         if (key.equals(Prefs.of(c).getString("called", ""))) return;
         Prefs.of(c).edit().putString("called", key).apply();
+        // How the TV is found, noted before anything is woken (build-14): the call screen puts it
+        // back this way when the call ends — asleep again, or the interrupted video playing again
+        // (CallRestore). In the intent, and in prefs in case the screen is remade without it.
+        boolean playing = playing(c);
         boolean off = wake(c);
+        CallRestore.record(c, "call", off, playing);
         Intent open = new Intent(c, NowActivity.class)
             .putExtra("prayer", prayer)
             .putExtra("time", at)
+            .putExtra("was_off", off)
+            .putExtra("was_playing", playing)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (off) open.putExtra("wake_volume", AdhanScheduler.ADHAN_WAKE_VOLUME);
         try {
@@ -94,15 +102,26 @@ public class AdhanReceiver extends BroadcastReceiver {
 
     private void kahf(Context c) {
         if (!Prefs.kahf(c)) return;
-        wake(c);
+        // Found as the adhan finds it, and put back the same way when the surah ends (CallRestore).
+        boolean playing = playing(c);
+        boolean off = wake(c);
+        CallRestore.record(c, "kahf", off, playing);
         Intent open = new Intent(c, KahfActivity.class)
             .putExtra("wake_volume", AdhanScheduler.KAHF_VOLUME)
+            .putExtra("was_off", off)
+            .putExtra("was_playing", playing)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             c.startActivity(open);
         } catch (RuntimeException ignored) {
             // Blocked on this firmware; Friday's Kahf then waits for a hand on the remote.
         }
+    }
+
+    /** Whether anything is playing as the alarm rings: the call takes its sound, and gives it back. */
+    private boolean playing(Context c) {
+        AudioManager am = c.getSystemService(AudioManager.class);
+        return am != null && am.isMusicActive();
     }
 
     /**

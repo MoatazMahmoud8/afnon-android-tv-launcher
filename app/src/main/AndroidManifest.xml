@@ -127,7 +127,9 @@
             android:screenOrientation="landscape" />
 
         <!-- The call to prayer, opened by the remote buttons service. Its own task, so closing it returns to
-             whatever app was playing rather than to Home. -->
+             whatever app was playing rather than to Home. Turn-screen-on and show-when-locked (build-14):
+             the standby alarm's call must light the panel itself — the deprecated screen wake lock it
+             relied on never did on the TCL, and the sleeping set put the call back to sleep unheard. -->
         <activity
             android:name=".NowActivity"
             android:exported="false"
@@ -135,6 +137,8 @@
             android:launchMode="singleInstance"
             android:taskAffinity="tv.afnon.home.call"
             android:theme="@style/Theme.Afnon.Call"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|locale|layoutDirection"
             android:screenOrientation="landscape" />
 
@@ -148,7 +152,8 @@
             android:screenOrientation="landscape" />
 
         <!-- Friday's Surat al-Kahf, opened by the Friday alarm (AdhanReceiver). Its own task, like the call
-             screen's, so closing it returns to whatever was playing. -->
+             screen's, so closing it returns to whatever was playing. The same turn-screen-on and
+             show-when-locked as the call screen (build-14): the Friday alarm wakes the TV for it too. -->
         <activity
             android:name=".KahfActivity"
             android:exported="false"
@@ -156,6 +161,8 @@
             android:launchMode="singleInstance"
             android:taskAffinity="tv.afnon.home.kahf"
             android:theme="@style/Theme.Afnon.Call"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|locale|layoutDirection"
             android:screenOrientation="landscape" />
 
@@ -196,6 +203,22 @@
         <receiver
             android:name=".Updates$Result"
             android:exported="false" />
+
+        <!-- The device admin, held for one policy only (force-lock): a call that woke the TV puts it
+             back to sleep when the call ends (CallRestore). Inert until it is switched on by hand —
+             Settings → Security → Device admin apps, or
+             dpm set-active-admin tv.afnon.home/.AdminReceiver — and silently unused until then. -->
+        <receiver
+            android:name=".AdminReceiver"
+            android:exported="false"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Remote buttons. Turned on with:
              settings put secure enabled_accessibility_services tv.afnon.home/.RemoteKeys -->

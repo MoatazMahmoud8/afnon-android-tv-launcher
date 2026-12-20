@@ -4,10 +4,13 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.os.Bundle;
+import android.os.PowerManager;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -17,9 +20,11 @@ import java.util.Date;
 /**
  * The call to prayer (design/Home.dc.html, mode "now"): over whatever was on, the arch, حي على الصلاة, the prayer
  * and its time, and the adhan, which starts by itself (Settings → Adhan). The focused button stops or plays it
- * again; Back or Dismiss closes, and so does leaving the screen. It closes by itself 1, 5 or 10 minutes after it
- * opens, or when the adhan ends (Settings → Reminders → Close the call screen; 10 minutes by default). It runs in
- * its own task, so closing returns to the app that was playing.
+ * again; Back or Dismiss closes, and so does leaving the screen — except a call the alarm opened, which leaving
+ * no longer ends (build-14: the sleep pause of a half-woken TV stopped it, and it finished itself before it
+ * could sound). It closes by itself 1, 5 or 10 minutes after it opens, or when the adhan ends (Settings →
+ * Reminders → Close the call screen; 10 minutes by default). It runs in its own task, so closing returns to
+ * the app that was playing; a call the alarm opened also puts the TV back as it found it (CallRestore).
  */
 public class NowActivity extends Screen {
 
@@ -60,12 +65,52 @@ public class NowActivity extends Screen {
     private boolean restoreMute;
     private boolean started;
 
+    /** Held from onCreate to onDestroy, so the processor stays up for the whole call (build-14). */
+    private PowerManager.WakeLock cpuLock;
+    /** Opened by the standby alarm (AdhanReceiver), not by hand: it carries how the TV was found. */
+    private boolean alarmCall;
+    /** How the alarm found the TV: off, and whether something was playing (CallRestore). */
+    private boolean wasOff, wasPlaying;
+    /** The adhan has actually begun to play, and the call has run its course (or was stopped by hand). */
+    private boolean adhanStarted, callDone;
+    /** The put-back (CallRestore.back) has run for this call. */
+    private boolean endHandled;
+
     private final Runnable autoClose = this::finish;
+
+    /**
+     * The wake treatment (build-14): shown over the keyguard with the screen turned on and kept on, and
+     * a wake lock held for the whole call. Build-13 leaned on the receiver's deprecated screen wake
+     * lock, which never lit this TCL's panel: the sleeping set paused the call screen within a moment
+     * and it finished itself, unheard.
+     */
+    @Override
+    protected void onCreate(Bundle state) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        }
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+            | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        PowerManager pm = getSystemService(PowerManager.class);
+        if (pm != null) {
+            cpuLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "afnon:call");
+            cpuLock.acquire();
+        }
+        super.onCreate(state);
+    }
 
     @Override
     void build() {
         prayer = getIntent().getIntExtra("prayer", PrayerDay.DHUHR);
         wakeVolume = getIntent().getIntExtra("wake_volume", -1);
+        boolean[] found = CallRestore.found(this, "call");
+        alarmCall = found != null;
+        if (found != null) {
+            wasOff = found[0];
+            wasPlaying = found[1];
+        }
         time = new Date(getIntent().getLongExtra("time", System.currentTimeMillis()));
         readClockFormat();
         newRoot();
@@ -106,6 +151,8 @@ public class NowActivity extends Screen {
         playButton.setOnClickListener(v -> {
             if (player != null) stopAdhan();
             else startAdhan();
+            // Stopped by hand (or failed to start), the call itself is done; played again, it is not.
+            callDone = player == null;
             // Stopped by hand, the adhan has ended: the iqama countdown takes over when it is on; otherwise
             // "when the adhan ends" — the silent close, or the played-again adhan's own end.
             if (player == null && phase == PHASE_NONE && Prefs.iqamaMinutes(this) > 0) startIqama();
@@ -262,7 +309,10 @@ public class NowActivity extends Screen {
             unmuteForAdhan(am);
         }
         player = Adhans.play(this, Prefs.voice(this, prayer == PrayerDay.FAJR));
+        adhanStarted = player != null;
+        callDone = false;
         if (player != null) player.setOnCompletionListener(mp -> {
+            callDone = true;
             stopAdhan();
             afterAdhan();
         });
@@ -330,17 +380,33 @@ public class NowActivity extends Screen {
         return super.dispatchKeyEvent(e);
     }
 
-    /** Leaving the screen (Home, another app) ends the call: no adhan playing behind something else. */
+    /**
+     * Leaving the screen (Home, another app) ends the call: no adhan playing behind something else.
+     * A call the alarm opened is the exception (build-14): being stopped does not finish it until the
+     * call is done — the pause a sleeping TV deals a screen it has only half woken lands here within a
+     * moment, before the adhan has sounded, and build-13 finished itself on it and stayed silent. Such
+     * a call ends on its own course (the adhan's end, the auto-close), or by Back and Dismiss, which
+     * finish directly.
+     */
     @Override
     protected void onStop() {
         super.onStop();
-        if (!isChangingConfigurations()) finish();
+        if (isChangingConfigurations()) return;
+        if (!alarmCall || callDone) finish();
     }
 
     @Override
     protected void onDestroy() {
         tick.removeCallbacks(autoClose);
         stopAdhan();
+        if (cpuLock != null && cpuLock.isHeld()) cpuLock.release();
+        cpuLock = null;
+        // A call the alarm opened puts the TV back as it found it (build-14, CallRestore): asleep
+        // again if the call woke it, the interrupted video playing again if it did not.
+        if (alarmCall && !endHandled) {
+            endHandled = true;
+            CallRestore.back(this, "call", wasOff, wasPlaying);
+        }
         super.onDestroy();
     }
 }

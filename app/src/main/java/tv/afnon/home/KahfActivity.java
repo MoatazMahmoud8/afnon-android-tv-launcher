@@ -4,10 +4,12 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.os.Bundle;
 import android.os.PowerManager;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -17,7 +19,8 @@ import android.widget.TextView;
  * {@link AdhanReceiver} at 8 on Friday, waking the TV when it is off, and plays the whole surah from
  * {@link #DEFAULT_URL} — or the "kahf_url" setting that replaces it — at the gentle volume the alarm
  * brought ("wake_volume": {@link AdhanScheduler#KAHF_VOLUME}), putting the volume back when it ends. The
- * focused button stops or plays it again; Back or Dismiss closes, and so does leaving the screen.
+ * focused button stops or plays it again; Back or Dismiss closes, and so does leaving the screen. When it
+ * ends it also puts the TV back as the alarm found it (build-14, CallRestore), like the call screen.
  */
 public class KahfActivity extends Screen {
 
@@ -34,9 +37,45 @@ public class KahfActivity extends Screen {
     private int wakeVolume = AdhanScheduler.KAHF_VOLUME;
     private boolean started;
 
+    /** Held from onCreate to onDestroy, as the call screen's (build-14). */
+    private PowerManager.WakeLock cpuLock;
+    /** How the alarm found the TV: off, and whether something was playing (CallRestore). */
+    private boolean wasOff, wasPlaying;
+    /** The surah has actually begun to play (its prepare finished). */
+    private boolean surahStarted;
+    /** The put-back (CallRestore.back) has run. */
+    private boolean endHandled;
+
+    /**
+     * The wake treatment, the call screen's own (build-14): shown over the keyguard with the screen
+     * turned on and kept on, and a wake lock held while the surah plays — the receiver's deprecated
+     * screen wake lock never lit this TCL's panel, and a stopped screen finished itself unheard.
+     */
+    @Override
+    protected void onCreate(Bundle state) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        }
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+            | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        PowerManager pm = getSystemService(PowerManager.class);
+        if (pm != null) {
+            cpuLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "afnon:kahf");
+            cpuLock.acquire();
+        }
+        super.onCreate(state);
+    }
+
     @Override
     void build() {
         wakeVolume = getIntent().getIntExtra("wake_volume", AdhanScheduler.KAHF_VOLUME);
+        boolean[] found = CallRestore.found(this, "kahf");
+        if (found != null) {
+            wasOff = found[0];
+            wasPlaying = found[1];
+        }
         readClockFormat();
         newRoot();
         root.setBackgroundColor(Tokens.SCRIM);
@@ -122,6 +161,7 @@ public class KahfActivity extends Screen {
 
     private void startSurah() {
         stopSurah();
+        surahStarted = false;
         AudioManager am = getSystemService(AudioManager.class);
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
@@ -138,6 +178,7 @@ public class KahfActivity extends Screen {
         // The surah keeps playing if the screen dozes while it plays.
         mp.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
         mp.setOnPreparedListener(p -> {
+            surahStarted = true;
             p.start();
             updatePlayLabel();
         });
@@ -216,16 +257,28 @@ public class KahfActivity extends Screen {
         return super.dispatchKeyEvent(e);
     }
 
-    /** Leaving the screen ends the surah: no recitation playing behind something else. */
+    /**
+     * Leaving the screen ends the surah: no recitation playing behind something else. But a stop that
+     * lands before the surah has begun — the pause a sleeping TV deals a screen it has only half
+     * woken, while the recording is still preparing — does not finish it (build-14, as the call
+     * screen's): the surah starts, and its end closes the screen.
+     */
     @Override
     protected void onStop() {
         super.onStop();
-        if (!isChangingConfigurations()) finish();
+        if (!isChangingConfigurations() && surahStarted) finish();
     }
 
     @Override
     protected void onDestroy() {
         stopSurah();
+        if (cpuLock != null && cpuLock.isHeld()) cpuLock.release();
+        cpuLock = null;
+        // The TV back as the alarm found it (build-14, CallRestore), like the call screen.
+        if (!endHandled) {
+            endHandled = true;
+            CallRestore.back(this, "kahf", wasOff, wasPlaying);
+        }
         super.onDestroy();
     }
 }
