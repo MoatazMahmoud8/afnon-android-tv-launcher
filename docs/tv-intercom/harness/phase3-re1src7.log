@@ -1,0 +1,31 @@
+23:57:18.564 [proto] connecting...
+23:57:20.166 [proto] connected is_on=True voice_enabled=True device={'manufacturer': 'TCL', 'model': 'Smart TV', 'sw_version': '7.1.1035172387'}
+23:57:20.761 [call] audio auth OK
+23:57:20.762 [call] ctrl -> SPEC_BASE
+23:57:20.762 [call] waiting for arm event before MIC_ON
+23:57:21.346 [call] ctrl <- STATE spk=off mic=off gate=closed out=spk routed=none
+23:57:21.616 [call] ctrl <- STATE spk=off mic=off gate=closed out=spk routed=none
+23:57:22.169 [proto] KEY_INJECT DPAD_RIGHT sent (arming the 15 s lease)
+23:57:22.170 [call] ctrl -> MIC_ON
+23:57:22.170 [call] MIC_ON sent; window 35.0s
+23:57:22.553 [call] ctrl <- STATE spk=off mic=on gate=closed out=spk routed=none
+23:57:22.672 [proto] EXTERNAL voice_begin session_id=1 (bridge-initiated)
+23:57:22.673 [proto] accepted external session 1; streaming pattern
+23:57:22.919 [call] ctrl <- STATE spk=off mic=on gate=closed out=spk routed=none
+23:57:23.264 [call] ctrl <- GATE_OPEN latency=687
+23:57:23.670 [call] ctrl <- STATE spk=off mic=on gate=open out=spk routed=none
+23:57:32.171 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:57:42.172 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:57:52.174 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:57:57.170 [call] ctrl -> MIC_OFF
+23:57:58.170 [call] ctrl -> SPEC_VC
+23:57:58.171 [call] ctrl -> MIC_ON
+23:57:58.171 [call] phase2 MIC_ON sent; window 25.0s
+23:58:02.177 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:58:12.179 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:58:22.180 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:58:23.171 [call] ctrl -> MIC_OFF
+23:58:23.671 [call] audio drain: 1881340 bytes received from TV
+23:58:23.671 [call] sockets closed (phone_end)
+23:58:24.815 [proto] disconnected
+SUMMARY {"mode": "re1src7", "key_to_micon_s": 0.0, "micon_to_voice_begin_s": 0.502, "micon_to_gate_open_s": null, "gate_open_seen": false, "gate_closed_after_open_s": null, "voice_begin_seen": true, "voice_end_seen": false, "phase_results": {"phase1_gate_open": true, "phase2_gate_open": false}, "errors": []}
