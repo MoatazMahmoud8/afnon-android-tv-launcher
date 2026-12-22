@@ -1,0 +1,40 @@
+00:41:47.597 [proto] connecting...
+00:41:49.261 [proto] connected voice_enabled=True
+00:41:49.855 [call] audio auth OK
+00:41:49.859 [call] ctrl -> SPEC_BASE
+00:41:49.859 [call] ctrl -> SETVOL 3
+00:41:49.859 [call] ctrl -> OUT_SPK
+00:41:49.859 [call] ctrl -> SPK_ON
+00:41:49.859 [call] waiting for arm event before MIC_ON
+00:41:50.447 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:41:50.743 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:41:50.743 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:41:50.743 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:41:50.743 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:41:50.743 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:41:50.743 [call] ctrl <- STATE spk=on mic=off gate=open out=spk routed=Smart_TV/2
+00:41:51.264 [proto] KEY_INJECT DPAD_RIGHT (arm)
+00:41:51.265 [call] ctrl -> MIC_ON
+00:41:51.265 [call] MIC_ON sent; hold 120.0s, tone at +10000.0s for 0.0s
+00:41:51.875 [call] ctrl <- STATE spk=on mic=on gate=closed out=spk routed=Smart_TV/2
+00:41:51.875 [proto] EXTERNAL voice_begin session_id=1
+00:41:51.875 [proto] accepted session 1; streaming zero
+00:41:52.140 [call] ctrl <- STATE spk=on mic=on gate=closed out=spk routed=Smart_TV/2
+00:41:53.232 [call] ctrl <- GATE_OPEN latency=1583
+00:41:53.496 [call] ctrl <- STATE spk=on mic=on gate=open out=spk routed=Smart_TV/2
+00:42:01.266 [proto] heartbeat KEY_INJECT
+00:42:11.268 [proto] heartbeat KEY_INJECT
+00:42:21.270 [proto] heartbeat KEY_INJECT
+00:42:31.272 [proto] heartbeat KEY_INJECT
+00:42:41.273 [proto] heartbeat KEY_INJECT
+00:42:51.274 [proto] heartbeat KEY_INJECT
+00:43:01.275 [proto] heartbeat KEY_INJECT
+00:43:11.276 [proto] heartbeat KEY_INJECT
+00:43:21.278 [proto] heartbeat KEY_INJECT
+00:43:31.279 [proto] heartbeat KEY_INJECT
+00:43:41.281 [proto] heartbeat KEY_INJECT
+00:43:51.265 [call] ctrl -> MIC_OFF
+00:43:51.282 [proto] heartbeat KEY_INJECT
+00:43:51.766 [call] done; received 3817340 bytes of forwarded capture
+00:43:53.050 [proto] disconnected
+SUMMARY {"payload": "zero", "gate_open": true, "micon_to_gate_ms": 1967, "recv_bytes": 3817340, "errors": []}
