@@ -1,0 +1,610 @@
+12-23 00:40:02.299 30105 30125 I MicTestV: INPUT id=12 type=15 name=Smart TV addr=bottom
+12-23 00:40:02.300 30105 30125 I MicTestV: INPUT id=16 type=25 name=Smart TV addr=0
+12-23 00:40:02.300 30105 30125 I MicTestV: INPUT id=14 type=28 name=Smart TV addr=
+12-23 00:40:02.300 30105 30125 I MicTestV: builtin mic = id=12 name=Smart TV
+12-23 00:40:02.381 30105 30125 I MicTestV: setPreferredDevice(builtin id=12) -> true
+12-23 00:40:02.463 30105 30125 I MicTestV: STARTED state=1 recstate=3 routed=id=12 type=15 name=Smart TV addr=bottom
+12-23 00:40:07.675 30105 30125 I MicTestV: PEAK5S t=5s peak=1
+12-23 00:40:09.464 28277 28301 I CallProto: connection from /100.71.140.21
+12-23 00:40:09.482 28277 28301 I CallProto: call start (v0.11-c2.1 leakguard+gaterecovery): volume 6 -> 7
+12-23 00:40:09.492 28277 28301 I CallProto: INPUTS [id=12 type=15 name=Smart TV addr=bottom] [id=16 type=25 name=Smart TV addr=0] [id=14 type=28 name=Smart TV addr=]
+12-23 00:40:09.495 28277 30149 I CallProto: BT_CONNECT start (state=0)
+12-23 00:40:09.497 28277 30149 E CallProto: BT_CONNECT setConnectionPolicy FAILED: java.lang.reflect.InvocationTargetException
+12-23 00:40:09.499 28277 30149 I CallProto: BT_CONNECT invoked, result=true
+12-23 00:40:09.500 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:10.078 28277 28302 I CallProto: control connection from /100.71.140.21
+12-23 00:40:10.092 28277 28302 I CallProto: ctrl cmd: SPEC_BASE (src=6 rate=16000)
+12-23 00:40:10.096 28277 28302 I CallProto: ctrl cmd: SETVOL applied vol=3
+12-23 00:40:10.096 28277 28302 I CallProto: ctrl cmd: OUT_SPK
+12-23 00:40:10.127 28277 28302 I CallProto: LEAKGUARD seg=off->talk drops=0 speechDrops=0
+12-23 00:40:10.127 28277 28302 I CallProto: EXEC OUT_SPK (track recreated) routed=none
+12-23 00:40:10.130 28277 28302 I CallProto: SYSROUTE state=talk variant=2 device=Smart_TV/2 setOk=false mode=0 spkMuted=unknown
+12-23 00:40:10.130 28277 28302 I CallProto: ctrl cmd: SPK_ON
+12-23 00:40:10.140 28277 28302 I CallProto: ROUTE create -> target=spk pref=Smart TV/2 setOk=true routedNow=none
+12-23 00:40:10.152 28277 28302 I CallProto: EXEC SPK_ON (track created) routed=Smart TV/2
+12-23 00:40:11.128 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:11.155 28277 28302 I CallProto: ctrl cmd: MIC_ON
+12-23 00:40:11.181 28277 28302 I CallProto: EXEC MIC_ON spec=BASE src=6 rate=16000
+12-23 00:40:11.181 28277 28302 I CallProto: EXEC MIC_ON recorder state=1 routed=Smart TV/15
+12-23 00:40:11.198 28277 28302 I CallProto: GATE_WINDOW_OPEN n=13
+12-23 00:40:11.512 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:12.190 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:12.219 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:12.220 28277 30161 I CallProto: SILENCED state=true spec=BASE
+12-23 00:40:12.663 30105 30125 I MicTestV: PEAK5S t=10s peak=1
+12-23 00:40:12.736 28277 30152 I CallProto: GATE_MISS window=13 after=1538ms recovery=mode_cycle
+12-23 00:40:13.215 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:13.215 28277 30152 I CallProto: SYSROUTE state=listen variant=2 device=Smart_TV/2 setOk=false mode=3 spkMuted=unknown
+12-23 00:40:13.216 28277 30152 I CallProto: RECOVERY window=13 step=mode_cycle applied
+12-23 00:40:13.247 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:13.522 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:14.242 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:14.331 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:14.417 28277 30152 I CallProto: GATE_MISS window=13 after=3219ms recovery=bt_cycle
+12-23 00:40:14.423 28277 30152 I CallProto: BT_DISCONNECT invoked, result=true
+12-23 00:40:14.447 28277 30166 I CallProto: BT_CONNECT start (state=0)
+12-23 00:40:14.449 28277 30166 E CallProto: BT_CONNECT setConnectionPolicy FAILED: java.lang.reflect.InvocationTargetException
+12-23 00:40:14.453 28277 30166 I CallProto: BT_CONNECT invoked, result=true
+12-23 00:40:15.269 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:15.351 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:15.537 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:16.297 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:16.439 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:17.326 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:17.527 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:17.546 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:17.659 30105 30125 I MicTestV: PEAK5S t=15s peak=1
+12-23 00:40:18.355 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:18.472 28277 30152 I CallProto: SYSROUTE state=listen variant=2 device=Smart_TV/2 setOk=false mode=3 spkMuted=unknown
+12-23 00:40:18.475 28277 30152 I CallProto: RECOVERY window=13 step=bt_cycle done conn=0
+12-23 00:40:18.556 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:19.381 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:19.557 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:19.643 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:20.407 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:20.731 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:21.433 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:21.567 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:21.574 28277 30149 I CallProto: BT_CONNECT timeout latency=12078ms state=0
+12-23 00:40:21.755 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:22.464 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:22.646 30105 30125 I MicTestV: PEAK5S t=20s peak=0
+12-23 00:40:22.839 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:23.493 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:23.573 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:23.927 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:24.522 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:24.951 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:25.549 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:25.583 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:26.043 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:26.530 28277 30166 I CallProto: BT_CONNECT timeout latency=12081ms state=0
+12-23 00:40:26.576 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:27.127 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:27.592 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:27.602 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:27.639 30105 30125 I MicTestV: PEAK5S t=25s peak=0
+12-23 00:40:28.151 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:28.628 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:29.239 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:29.601 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:29.655 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:30.324 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:30.682 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:31.355 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:31.612 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:31.707 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:32.443 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:32.635 30105 30125 I MicTestV: PEAK5S t=30s peak=0
+12-23 00:40:32.733 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:33.523 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:33.621 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:33.760 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:34.547 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:34.789 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:35.632 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:35.644 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:35.816 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:36.731 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:36.842 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:37.619 30105 30125 I MicTestV: PEAK5S t=35s peak=0
+12-23 00:40:37.641 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:37.747 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:37.869 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:38.839 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:38.896 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:39.653 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:39.922 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:39.931 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:40.948 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:40.951 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:41.665 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:41.976 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:42.035 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:42.615 30105 30125 I MicTestV: PEAK5S t=40s peak=0
+12-23 00:40:43.006 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:43.124 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:43.673 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:44.032 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:44.147 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:45.058 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:45.235 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:45.683 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:46.084 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:46.323 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:47.111 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:47.351 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:47.671 30105 30125 I MicTestV: PEAK5S t=45s peak=0
+12-23 00:40:47.692 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:48.137 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:48.439 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:49.165 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:49.527 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:49.702 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:50.191 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:50.548 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:51.218 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:51.635 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:51.713 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:52.244 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:52.663 30105 30125 I MicTestV: PEAK5S t=50s peak=0
+12-23 00:40:52.728 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:53.271 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:53.723 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:53.747 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:54.298 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:54.835 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:55.324 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:55.732 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:55.927 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:56.350 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:56.947 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:57.376 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:57.651 30105 30125 I MicTestV: PEAK5S t=55s peak=0
+12-23 00:40:57.744 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:40:58.035 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:58.404 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:59.123 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:40:59.430 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:40:59.755 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:41:00.147 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:41:00.457 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:01.239 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:41:01.483 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:01.762 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:41:02.328 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:41:02.509 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:02.647 30105 30125 I MicTestV: PEAK5S t=60s peak=0
+12-23 00:41:03.351 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:41:03.536 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:03.773 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:41:04.435 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:41:04.562 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:05.523 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:41:05.589 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:05.781 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:41:06.551 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:41:06.616 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:07.639 30105 30125 I MicTestV: PEAK5S t=65s peak=0
+12-23 00:41:07.639 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:41:07.644 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:07.792 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:41:08.670 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:08.723 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:41:09.696 28277 30151 I CallProto: PLAY peak=0 eff=bt mode=3 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:09.748 28277 30161 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:41:09.799 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:41:10.740 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:10.805 28277 30161 I CallProto: MIC peak=1 rms=0 [MIC_ON]
+12-23 00:41:10.808 28277 30161 I CallProto: SILENCED state=false spec=BASE
+12-23 00:41:11.295 28277 30161 I CallProto: GATE OPEN latency=60096ms (from MIC_ON) via=peak range=32333 peak=31020 window=13 recoveries=2
+12-23 00:41:11.765 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:11.892 28277 30161 I CallProto: MIC peak=32768 rms=450 [MIC_ON]
+12-23 00:41:12.791 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:12.894 28277 30161 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:13.816 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:13.897 28277 30161 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:14.842 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:14.900 28277 30161 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:15.868 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:15.902 28277 30161 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:16.895 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:16.905 28277 30161 I CallProto: MIC peak=31020 rms=348 [MIC_ON]
+12-23 00:41:17.908 28277 30161 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:17.921 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:18.947 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:18.996 28277 30161 I CallProto: MIC peak=32768 rms=543 [MIC_ON]
+12-23 00:41:19.972 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:19.998 28277 30161 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:20.998 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:21.001 28277 30161 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:22.003 28277 30161 I CallProto: MIC peak=32768 rms=319 [MIC_ON]
+12-23 00:41:22.024 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:23.006 28277 30161 I CallProto: MIC peak=32768 rms=452 [MIC_ON]
+12-23 00:41:23.049 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:24.009 28277 30161 I CallProto: MIC peak=32768 rms=452 [MIC_ON]
+12-23 00:41:24.074 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:25.097 28277 30161 I CallProto: MIC peak=32768 rms=430 [MIC_ON]
+12-23 00:41:25.101 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:26.100 28277 30161 I CallProto: MIC peak=32768 rms=452 [MIC_ON]
+12-23 00:41:26.127 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:27.102 28277 30161 I CallProto: MIC peak=32768 rms=452 [MIC_ON]
+12-23 00:41:27.153 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:28.105 28277 30161 I CallProto: MIC peak=32768 rms=452 [MIC_ON]
+12-23 00:41:28.178 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:29.108 28277 30161 I CallProto: MIC peak=32768 rms=451 [MIC_ON]
+12-23 00:41:29.203 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:30.110 28277 30161 I CallProto: MIC peak=32768 rms=452 [MIC_ON]
+12-23 00:41:30.228 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:31.113 28277 30161 I CallProto: MIC peak=32768 rms=452 [MIC_ON]
+12-23 00:41:31.254 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:32.201 28277 30161 I CallProto: MIC peak=32768 rms=430 [MIC_ON]
+12-23 00:41:32.279 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:33.204 28277 30161 I CallProto: MIC peak=32768 rms=452 [MIC_ON]
+12-23 00:41:33.305 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:34.207 28277 30161 I CallProto: MIC peak=32768 rms=452 [MIC_ON]
+12-23 00:41:34.331 28277 30151 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:34.342 28277 28302 I CallProto: control listening on 8900
+12-23 00:41:34.346 28277 28301 I CallProto: EXEC SPK_OFF (track released)
+12-23 00:41:34.346 28277 28301 I CallProto: GATE_WINDOW n=13 result=open latency=60096 recoveries=2
+12-23 00:41:34.847 28277 30161 E CallProto: rec forward: java.net.SocketException: Broken pipe
+12-23 00:41:34.934 28277 28301 I CallProto: EXEC MIC_OFF (recorder released)
+12-23 00:41:34.934 28277 28301 I CallProto: LEAKGUARD seg=listen->off drops=2131 speechDrops=0
+12-23 00:41:34.955 28277 28301 I CallProto: SYSROUTE state=off variant=2 device=Smart_TV/2 setOk=false mode=0 spkMuted=unknown
+12-23 00:41:34.957 28277 28301 I CallProto: call end: volume restored to 6 reason=phone_end
+12-23 00:41:34.967 28277 28301 I CallProto: BT_DISCONNECT already disconnected
+12-23 00:41:34.968 28277 28301 I CallProto: listening on 8899
+12-23 00:41:49.213 28277 28301 I CallProto: connection from /100.71.140.21
+12-23 00:41:49.237 28277 28301 I CallProto: call start (v0.11-c2.1 leakguard+gaterecovery): volume 6 -> 7
+12-23 00:41:49.237 28277 28301 I CallProto: INPUTS [id=12 type=15 name=Smart TV addr=bottom] [id=16 type=25 name=Smart TV addr=0] [id=14 type=28 name=Smart TV addr=]
+12-23 00:41:49.241 28277 30236 I CallProto: BT_CONNECT start (state=0)
+12-23 00:41:49.244 28277 30236 E CallProto: BT_CONNECT setConnectionPolicy FAILED: java.lang.reflect.InvocationTargetException
+12-23 00:41:49.245 28277 30236 I CallProto: BT_CONNECT invoked, result=true
+12-23 00:41:49.818 28277 28302 I CallProto: control connection from /100.71.140.21
+12-23 00:41:49.830 28277 28302 I CallProto: ctrl cmd: SPEC_BASE (src=6 rate=16000)
+12-23 00:41:49.833 28277 28302 I CallProto: ctrl cmd: SETVOL applied vol=3
+12-23 00:41:49.833 28277 28302 I CallProto: ctrl cmd: OUT_SPK
+12-23 00:41:49.845 28277 28302 I CallProto: LEAKGUARD seg=off->talk drops=0 speechDrops=0
+12-23 00:41:49.845 28277 28302 I CallProto: EXEC OUT_SPK (track recreated) routed=none
+12-23 00:41:49.854 28277 28302 I CallProto: SYSROUTE state=talk variant=2 device=Smart_TV/2 setOk=false mode=0 spkMuted=unknown
+12-23 00:41:49.854 28277 28302 I CallProto: ctrl cmd: SPK_ON
+12-23 00:41:49.862 28277 28302 I CallProto: ROUTE create -> target=spk pref=Smart TV/2 setOk=true routedNow=none
+12-23 00:41:49.883 28277 28302 I CallProto: EXEC SPK_ON (track created) routed=Smart TV/2
+12-23 00:41:50.843 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:50.911 28277 28302 I CallProto: ctrl cmd: MIC_ON
+12-23 00:41:50.935 28277 28302 I CallProto: EXEC MIC_ON spec=BASE src=6 rate=16000
+12-23 00:41:50.940 28277 28302 I CallProto: EXEC MIC_ON recorder state=1 routed=Smart TV/15
+12-23 00:41:50.959 28277 28302 I CallProto: GATE_WINDOW_OPEN n=14
+12-23 00:41:51.980 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:52.053 28277 30248 I CallProto: MIC peak=1 rms=0 [MIC_ON]
+12-23 00:41:52.482 28277 30239 I CallProto: GATE_MISS window=14 after=1523ms recovery=mode_cycle
+12-23 00:41:52.542 28277 30248 I CallProto: GATE OPEN latency=1583ms (from MIC_ON) via=peak range=32333 peak=31020 window=14 recoveries=1
+12-23 00:41:53.026 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:53.054 28277 30248 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:54.034 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:54.057 28277 30248 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:55.042 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:55.059 28277 30248 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:56.053 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:56.062 28277 30248 I CallProto: MIC peak=31020 rms=348 [MIC_ON]
+12-23 00:41:57.058 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:57.150 28277 30248 I CallProto: MIC peak=32768 rms=543 [MIC_ON]
+12-23 00:41:58.066 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:58.153 28277 30248 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:41:59.074 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:41:59.155 28277 30248 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:42:00.098 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:00.158 28277 30248 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:42:01.107 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:01.161 28277 30248 I CallProto: MIC peak=31020 rms=348 [MIC_ON]
+12-23 00:42:01.329 28277 30236 I CallProto: BT_CONNECT timeout latency=12086ms state=0
+12-23 00:42:02.120 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:02.163 28277 30248 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:42:03.122 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:03.166 28277 30248 I CallProto: MIC peak=32768 rms=472 [MIC_ON]
+12-23 00:42:03.890 30271 30290 I MicTestV: INPUT id=12 type=15 name=Smart TV addr=bottom
+12-23 00:42:03.890 30271 30290 I MicTestV: INPUT id=5337 type=25 name=remote-submix addr=1204128379:ap:34mixr:0
+12-23 00:42:03.890 30271 30290 I MicTestV: INPUT id=16 type=25 name=Smart TV addr=0
+12-23 00:42:03.890 30271 30290 I MicTestV: INPUT id=14 type=28 name=Smart TV addr=
+12-23 00:42:03.890 30271 30290 I MicTestV: builtin mic = id=12 name=Smart TV
+12-23 00:42:03.896 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:03.991 30271 30290 I MicTestV: setPreferredDevice(builtin id=12) -> true
+12-23 00:42:04.091 30271 30290 I MicTestV: STARTED state=1 recstate=3 routed=id=12 type=15 name=Smart TV addr=bottom
+12-23 00:42:04.208 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:04.254 28277 30248 I CallProto: MIC peak=32768 rms=430 [MIC_ON]
+12-23 00:42:04.255 28277 30248 I CallProto: SILENCED state=true spec=BASE
+12-23 00:42:05.219 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:05.346 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:05.922 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:06.226 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:06.431 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:07.234 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:07.519 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:07.932 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:08.245 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:08.539 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:09.250 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:09.307 30271 30290 I MicTestV: PEAK5S t=5s peak=1
+12-23 00:42:09.627 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:09.944 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:10.258 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:10.715 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:11.266 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:11.739 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:11.954 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:12.274 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:12.835 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:13.282 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:13.923 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:13.963 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:14.290 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:14.299 30271 30290 I MicTestV: PEAK5S t=10s peak=1
+12-23 00:42:14.943 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:15.299 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:15.971 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:16.031 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:16.306 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:17.115 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:17.314 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:17.984 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:18.139 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:18.323 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:19.227 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:19.291 30271 30290 I MicTestV: PEAK5S t=15s peak=1
+12-23 00:42:19.330 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:19.992 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:20.319 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:20.338 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:21.339 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:21.346 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:22.003 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:22.355 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:22.435 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:23.362 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:23.519 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:24.014 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:24.282 30271 30290 I MicTestV: PEAK5S t=20s peak=1
+12-23 00:42:24.370 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:24.544 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:25.378 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:25.627 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:26.021 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:26.386 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:26.719 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:27.395 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:27.739 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:28.032 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:28.402 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:28.827 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:29.275 30271 30290 I MicTestV: PEAK5S t=25s peak=1
+12-23 00:42:29.413 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:29.919 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:30.040 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:30.418 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:30.939 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:31.429 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:32.027 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:32.049 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:32.434 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:33.115 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:33.441 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:34.061 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:34.143 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:34.270 30271 30290 I MicTestV: PEAK5S t=30s peak=1
+12-23 00:42:34.450 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:35.227 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:35.458 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:36.073 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:36.315 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:36.465 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:37.343 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:37.474 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:38.083 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:38.428 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:38.482 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:39.259 30271 30290 I MicTestV: PEAK5S t=35s peak=1
+12-23 00:42:39.490 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:39.519 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:40.093 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:40.498 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:40.543 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:41.506 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:41.636 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:42.118 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:42.514 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:42.711 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:43.521 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:43.744 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:44.129 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:44.246 30271 30290 I MicTestV: PEAK5S t=40s peak=1
+12-23 00:42:44.531 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:44.827 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:45.538 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:45.915 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:46.136 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:46.546 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:46.939 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:47.554 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:48.027 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:48.146 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:48.561 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:49.115 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:49.306 30271 30290 I MicTestV: PEAK5S t=45s peak=1
+12-23 00:42:49.577 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:50.135 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:50.156 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:50.579 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:51.223 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:51.586 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:52.165 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:52.315 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:52.595 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:53.335 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:53.603 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:54.174 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:54.303 30271 30290 I MicTestV: PEAK5S t=50s peak=1
+12-23 00:42:54.423 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:54.613 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:55.521 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:55.617 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:56.184 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:56.535 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:56.641 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:57.627 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:57.650 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:58.205 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:42:58.657 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:58.711 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:42:59.286 30271 30290 I MicTestV: PEAK5S t=55s peak=1
+12-23 00:42:59.666 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:42:59.735 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:00.217 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:00.674 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:00.827 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:01.681 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:01.915 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:02.226 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:02.691 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:02.935 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:03.698 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:04.024 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:04.238 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:04.278 30271 30290 I MicTestV: PEAK5S t=60s peak=1
+12-23 00:43:04.705 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:05.111 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:05.714 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:06.139 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:06.245 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:06.721 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:07.223 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:07.730 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:08.254 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:08.311 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:08.737 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:09.274 30271 30290 I MicTestV: PEAK5S t=65s peak=1
+12-23 00:43:09.339 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:09.745 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:10.262 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:10.427 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:10.755 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:11.515 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:11.761 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:12.272 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:12.535 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:12.769 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:13.623 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:13.778 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:14.266 30271 30290 I MicTestV: PEAK5S t=70s peak=1
+12-23 00:43:14.281 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:14.711 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:14.785 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:15.735 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:15.793 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:16.289 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:16.802 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:16.823 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:17.809 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:17.911 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:18.298 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:18.817 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:18.935 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:19.254 30271 30290 I MicTestV: PEAK5S t=75s peak=1
+12-23 00:43:19.825 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:20.023 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:20.310 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:20.833 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:21.115 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:21.842 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:22.135 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:22.320 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:22.849 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:23.227 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:23.857 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:24.250 30271 30290 I MicTestV: PEAK5S t=80s peak=1
+12-23 00:43:24.312 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:24.330 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:24.865 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:25.339 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:25.873 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:26.341 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:26.427 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:26.880 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:27.511 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:27.889 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:28.348 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:28.539 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:28.897 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:29.306 30271 30290 I MicTestV: PEAK5S t=85s peak=1
+12-23 00:43:29.627 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:29.906 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:30.358 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:30.715 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:30.915 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:31.739 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:31.920 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:32.369 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:32.827 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:32.929 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:33.913 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:33.937 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:34.294 30271 30290 I MicTestV: PEAK5S t=90s peak=1
+12-23 00:43:34.383 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:34.935 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:34.945 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:35.954 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:36.023 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:36.391 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:36.961 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:37.111 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:37.969 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:38.135 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:38.403 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:38.977 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:39.223 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:39.286 30271 30290 I MicTestV: PEAK5S t=95s peak=1
+12-23 00:43:39.985 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:40.311 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:40.412 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:40.994 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:41.340 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:42.001 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:42.419 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:42.423 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:43.009 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:43.511 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:44.017 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:44.282 30271 30290 I MicTestV: PEAK5S t=100s peak=1
+12-23 00:43:44.431 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:44.535 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:45.024 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:45.623 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:46.033 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:46.443 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:46.711 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:47.043 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:47.743 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:48.052 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:48.453 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:48.823 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:49.059 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:49.274 30271 30290 I MicTestV: PEAK5S t=105s peak=1
+12-23 00:43:49.915 28277 30248 I CallProto: MIC peak=0 rms=0 [MIC_ON]
+12-23 00:43:50.067 28277 30238 I CallProto: PLAY peak=0 eff=spk mode=0 comm=2 out=spk routed=Smart TV/2
+12-23 00:43:50.460 28277 28277 I CallProto: CALL LOCK: re-foregrounding call screen during call
+12-23 00:43:50.899 28277 28302 I CallProto: ctrl cmd: MIC_OFF
+12-23 00:43:50.899 28277 28302 I CallProto: GATE_WINDOW n=14 result=open latency=1583 recoveries=1
+12-23 00:43:50.940 28277 30248 I CallProto: MIC peak=0 rms=0
+12-23 00:43:51.006 28277 28302 I CallProto: EXEC MIC_OFF (recorder released)
+12-23 00:43:51.009 28277 28301 I CallProto: EXEC SPK_OFF (track released)
+12-23 00:43:51.009 28277 28301 I CallProto: LEAKGUARD seg=talk->off drops=0 speechDrops=0
+12-23 00:43:51.013 28277 28301 I CallProto: SYSROUTE state=off variant=2 device=Smart_TV/2 setOk=false mode=0 spkMuted=unknown
+12-23 00:43:51.015 28277 28301 I CallProto: call end: volume restored to 6 reason=phone_end
+12-23 00:43:51.019 28277 28301 I CallProto: BT_DISCONNECT already disconnected
+12-23 00:43:51.020 28277 28301 I CallProto: listening on 8899
+12-23 00:43:51.400 28277 28302 I CallProto: control listening on 8900
+12-23 00:43:54.267 30271 30290 I MicTestV: PEAK5S t=110s peak=1
+12-23 00:43:59.254 30271 30290 I MicTestV: PEAK5S t=115s peak=1
+12-23 00:44:04.250 30271 30290 I MicTestV: PEAK5S t=120s peak=1
+12-23 00:44:09.307 30271 30290 I MicTestV: PEAK5S t=125s peak=1
+12-23 00:44:14.105 30271 30290 I MicTestV: END total_bytes=4153600 routed=id=12 type=15
+12-23 00:44:14.184 30271 30290 I MicTestV: ALL DONE
