@@ -1,0 +1,11 @@
+00:00:05.104 [arm] connecting...
+00:00:06.646 [arm] connected voice_enabled=True
+00:00:06.647 [arm] KEY_INJECT #1
+00:00:16.653 [arm] KEY_INJECT #2
+00:00:26.659 [arm] KEY_INJECT #3
+00:00:36.665 [arm] KEY_INJECT #4
+00:00:46.670 [arm] KEY_INJECT #5
+00:00:56.675 [arm] KEY_INJECT #6
+00:01:06.681 [arm] KEY_INJECT #7
+00:01:16.686 [arm] KEY_INJECT #8
+00:01:26.692 [arm] disconnected after 8 injects
