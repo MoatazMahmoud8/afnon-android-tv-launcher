@@ -1,0 +1,2240 @@
+[
+ {
+  "id": "B00-BASELINE",
+  "route": "none",
+  "keys": "(no keys)",
+  "timing": "MIC_ON only, no injection, observe 15 s",
+  "tv_start": "12-23",
+  "vol_before": 7,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 7945.458179567,
+  "notes": [
+   "volume restored from 7"
+  ],
+  "tv_end": "12-23",
+  "vol_after_raw": 7,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [
+   "STATE spk=off mic=on gate=closed out=spk room=off routed=none",
+   "STATE spk=off mic=on gate=closed out=spk room=off routed=none",
+   "STATE spk=off mic=on gate=closed out=spk room=off routed=none",
+   "STATE spk=off mic=on gate=closed out=spk room=off routed=none",
+   "STATE spk=off mic=off gate=closed out=spk room=off routed=none",
+   "STATE spk=off mic=off gate=closed out=spk room=off routed=none"
+  ],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "P00-CONTROL",
+  "route": "protocol",
+  "keys": "DPAD_RIGHT (RE-1 arm) + pattern payload",
+  "timing": "connect(VOICE) -> KEY_INJECT -> MIC_ON, stream pattern 20 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 7968.795150905,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [
+   [
+    3.5,
+    1
+   ]
+  ],
+  "voice_ends": []
+ },
+ {
+  "id": "P01",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST single",
+  "timing": "SHORT press, MIC_ON +0.7 s, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 7998.061557309,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [
+   [
+    3.4,
+    1
+   ]
+  ],
+  "voice_ends": []
+ },
+ {
+  "id": "P02",
+  "route": "protocol",
+  "keys": "ASSIST single",
+  "timing": "SHORT press, MIC_ON +0.7 s, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8024.953199235,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [
+   [
+    3.16,
+    1
+   ]
+  ],
+  "voice_ends": []
+ },
+ {
+  "id": "P03",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST hold 5 s",
+  "timing": "START_LONG, MIC_ON +1 s, END_LONG +5 s, observe +15 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8051.300459794,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [
+   [
+    3.54,
+    1
+   ]
+  ],
+  "voice_ends": []
+ },
+ {
+  "id": "P04",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST hold 10 s",
+  "timing": "START_LONG, MIC_ON +1 s, END_LONG +10 s, observe +15 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8078.944317728,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [
+   [
+    3.44,
+    1
+   ]
+  ],
+  "voice_ends": []
+ },
+ {
+  "id": "P05",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST hold 35 s",
+  "timing": "START_LONG, MIC_ON +1 s, END_LONG +35 s, observe +13 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8112.329952914,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [
+   [
+    3.85,
+    1
+   ]
+  ],
+  "voice_ends": []
+ },
+ {
+  "id": "P06",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST double-press",
+  "timing": "SHORT, +300 ms, SHORT; MIC_ON, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8170.042316195,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [
+   [
+    3.69,
+    1
+   ]
+  ],
+  "voice_ends": []
+ },
+ {
+  "id": "P07",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST+DPAD_CENTER",
+  "timing": "chord START_LONG both 0.8 s, END_LONG both",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8197.303480592,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [],
+  "voice_ends": []
+ },
+ {
+  "id": "P08",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST+BACK",
+  "timing": "chord START_LONG both 0.8 s, END_LONG both",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8224.731317426,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [],
+  "voice_ends": []
+ },
+ {
+  "id": "P09",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST+HOME",
+  "timing": "chord START_LONG both 0.8 s, END_LONG both",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8253.137158018,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [],
+  "voice_ends": []
+ },
+ {
+  "id": "P10",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST+VOLUME_UP",
+  "timing": "mic START_LONG + VolUp SHORT tap + mic END_LONG",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8281.379387545,
+  "notes": [
+   "volume restored from 7"
+  ],
+  "tv_end": "12-23",
+  "vol_after_raw": 7,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [],
+  "voice_ends": []
+ },
+ {
+  "id": "P11",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST+VOLUME_DOWN",
+  "timing": "mic START_LONG + VolDown SHORT tap + mic END_LONG",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8312.609779093,
+  "notes": [
+   "volume restored from 5"
+  ],
+  "tv_end": "12-23",
+  "vol_after_raw": 5,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [],
+  "voice_ends": []
+ },
+ {
+  "id": "P12",
+  "route": "protocol",
+  "keys": "VOLUME_UP+VOLUME_DOWN",
+  "timing": "VolUp SHORT, +250 ms VolDown SHORT (no hold: no auto-repeat)",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8343.661319875,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [],
+  "voice_ends": []
+ },
+ {
+  "id": "P13",
+  "route": "protocol",
+  "keys": "DPAD_CENTER+BACK",
+  "timing": "chord START_LONG both 0.8 s, END_LONG both",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8372.240450451,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [],
+  "voice_ends": []
+ },
+ {
+  "id": "P14",
+  "route": "protocol",
+  "keys": "HOME+BACK",
+  "timing": "chord START_LONG both 0.8 s, END_LONG both",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8400.779214177,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [],
+  "voice_ends": []
+ },
+ {
+  "id": "P15",
+  "route": "protocol",
+  "keys": "VOICE_ASSIST rapid x10",
+  "timing": "10x SHORT @150 ms; MIC_ON, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8428.609374694,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [],
+  "voice_ends": []
+ },
+ {
+  "id": "P16",
+  "route": "protocol",
+  "keys": "volume-ramp (KEY_INJECT)",
+  "timing": "VolUp/VolDown SHORT x3 @400 ms (6<->7); MIC_ON, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8456.79743027,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [],
+  "voice_ends": []
+ },
+ {
+  "id": "A00-RAMP",
+  "route": "adb",
+  "keys": "VOLUME_UP/VOLUME_DOWN x3 (adb keyevents)",
+  "timing": "oscillate 6<->7 @400 ms; MIC_ON, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8488.00629027,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A01",
+  "route": "adb",
+  "keys": "VOICE_ASSIST(231) single",
+  "timing": "input keyevent 231; MIC_ON, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    11
+   ]
+  },
+  "mono_start": 8518.600216324,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    12
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A02",
+  "route": "adb",
+  "keys": "ASSIST(219) single",
+  "timing": "input keyevent 219; MIC_ON, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    12
+   ]
+  },
+  "mono_start": 8543.501913488,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    13
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A03",
+  "route": "adb",
+  "keys": "VOICE_ASSIST(231) long-press",
+  "timing": "input keyevent --longpress 231 (framework long-press timeout, not a timed hold); MIC_ON, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    13
+   ]
+  },
+  "mono_start": 8568.713139443,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    14
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A04",
+  "route": "adb",
+  "keys": "VOICE_ASSIST(231) double",
+  "timing": "231, +300 ms, 231; MIC_ON, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    14
+   ]
+  },
+  "mono_start": 8594.322454549,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    16
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A05",
+  "route": "adb",
+  "keys": "VOICE_ASSIST+DPAD_CENTER",
+  "timing": "input keyevent 231 23 (sequential dispatch)",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    16
+   ]
+  },
+  "mono_start": 8622.566267731,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    16
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A06",
+  "route": "adb",
+  "keys": "VOICE_ASSIST+BACK",
+  "timing": "input keyevent 231 4 (sequential dispatch)",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    16
+   ]
+  },
+  "mono_start": 8648.180315285,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    17
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A07",
+  "route": "adb",
+  "keys": "VOICE_ASSIST+HOME",
+  "timing": "input keyevent 231 3 (sequential dispatch)",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    17
+   ]
+  },
+  "mono_start": 8674.062749568,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    18
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A08",
+  "route": "adb",
+  "keys": "VOICE_ASSIST+VOLUME_UP",
+  "timing": "input keyevent 231 24 (sequential); restore after",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    18
+   ]
+  },
+  "mono_start": 8700.185288886,
+  "notes": [
+   "volume restored from 7"
+  ],
+  "tv_end": "12-23",
+  "vol_after_raw": 7,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    19
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A09",
+  "route": "adb",
+  "keys": "VOICE_ASSIST+VOLUME_DOWN",
+  "timing": "input keyevent 231 25 (sequential); restore after",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    19
+   ]
+  },
+  "mono_start": 8728.732659072,
+  "notes": [
+   "volume restored from 5"
+  ],
+  "tv_end": "12-23",
+  "vol_after_raw": 5,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    20
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A10",
+  "route": "adb",
+  "keys": "VOLUME_UP+VOLUME_DOWN",
+  "timing": "input keyevent 24 25 (sequential)",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    20
+   ]
+  },
+  "mono_start": 8756.457437456,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    20
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A11",
+  "route": "adb",
+  "keys": "DPAD_CENTER+BACK",
+  "timing": "input keyevent 23 4 (sequential)",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    20
+   ]
+  },
+  "mono_start": 8782.478466099,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    20
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A12",
+  "route": "adb",
+  "keys": "HOME+BACK",
+  "timing": "input keyevent 3 4 (sequential)",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    20
+   ]
+  },
+  "mono_start": 8807.776427416,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    20
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "A13",
+  "route": "adb",
+  "keys": "VOICE_ASSIST(231) rapid x10",
+  "timing": "10x input keyevent 231 (per-call dispatch latency applies); MIC_ON, observe 18 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    20
+   ]
+  },
+  "mono_start": 8832.81759157,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    30
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "P17-CONTROL",
+  "route": "protocol",
+  "keys": "DPAD_RIGHT (RE-1 arm) + pattern payload",
+  "timing": "closing control, stream pattern 15 s",
+  "tv_start": "12-23",
+  "vol_before": 6,
+  "dump_before": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    30
+   ]
+  },
+  "mono_start": 8866.554675967,
+  "notes": [],
+  "tv_end": "12-23",
+  "vol_after_raw": 6,
+  "vol_final": 6,
+  "dump_after": {
+   "ble_line": "TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965",
+   "mic_open": [
+    14,
+    15,
+    14
+   ],
+   "frames": [
+    965,
+    965
+   ],
+   "streams": [
+    8,
+    30
+   ]
+  },
+  "ctrl_lines": [],
+  "gate_open": false,
+  "max_peak": null,
+  "logcat": [],
+  "focus": [],
+  "focus_ids": [],
+  "bridge_registered": false,
+  "bridge_unregistered": false,
+  "ble_lines": [],
+  "ble_session_lines": [],
+  "katniss_probe": [],
+  "mic_open_delta": [
+   0,
+   0,
+   0
+  ],
+  "frames_delta": [
+   0,
+   0
+  ],
+  "voice_begins": [
+   [
+    3.73,
+    1
+   ]
+  ],
+  "voice_ends": []
+ }
+]

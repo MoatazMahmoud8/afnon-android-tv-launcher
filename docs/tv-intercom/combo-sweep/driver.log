@@ -1,0 +1,282 @@
+07:39:06.876 === COMBO SWEEP start ===
+07:39:06.879 pre-flight: socat relay 26466 reachable
+07:39:08.653 pre: vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:39:09.752 [call] ctrl -> SPEC_BASE
+07:39:09.752 [call] connected, SPEC_BASE sent
+07:39:12.214 [logcat] capture started -> /home/hatch/workspace/tv-intercom/proto/harness/combo-sweep/logcat.txt
+07:39:15.429 === CELL B00-BASELINE [none] (no keys) | MIC_ON only, no injection, observe 15 s | vol=7 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:39:15.429 [call] ctrl -> MIC_ON
+07:39:30.430 [call] ctrl -> MIC_OFF
+07:39:37.000 --- CELL B00-BASELINE done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=7->6
+07:39:38.766 === CELL P00-CONTROL [protocol] DPAD_RIGHT (RE-1 arm) + pattern payload | connect(VOICE) -> KEY_INJECT -> MIC_ON, stream pattern 20 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:39:40.958 [proto] connected voice_enabled=True
+07:39:40.958 [proto] KEY_INJECT KEYCODE_DPAD_RIGHT SHORT
+07:39:41.660 [call] ctrl -> MIC_ON
+07:39:42.265 [proto] EXTERNAL voice_begin session_id=1
+07:39:42.265 [proto] accepted + streaming pattern (control)
+07:39:58.683 [proto] stream loop ended: ConnectionClosed('Connection has been lost')
+07:40:01.663 [call] ctrl -> MIC_OFF
+07:40:02.264 [proto] disconnected
+07:40:06.525 --- CELL P00-CONTROL done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:40:08.033 === CELL P01 [protocol] VOICE_ASSIST single | SHORT press, MIC_ON +0.7 s, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:40:10.261 [proto] connected voice_enabled=True
+07:40:10.261 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:40:10.963 [call] ctrl -> MIC_ON
+07:40:11.430 [proto] EXTERNAL voice_begin session_id=1
+07:40:11.431 [proto] accepted, NO payload (combo shape)
+07:40:28.966 [call] ctrl -> MIC_OFF
+07:40:29.567 [proto] disconnected
+07:40:33.226 --- CELL P01 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:40:34.924 === CELL P02 [protocol] ASSIST single | SHORT press, MIC_ON +0.7 s, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:40:36.696 [proto] connected voice_enabled=True
+07:40:36.696 [proto] KEY_INJECT KEYCODE_ASSIST SHORT
+07:40:37.397 [call] ctrl -> MIC_ON
+07:40:38.083 [proto] EXTERNAL voice_begin session_id=1
+07:40:38.083 [proto] accepted, NO payload (combo shape)
+07:40:55.398 [call] ctrl -> MIC_OFF
+07:40:56.000 [proto] disconnected
+07:40:59.489 --- CELL P02 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:41:01.272 === CELL P03 [protocol] VOICE_ASSIST hold 5 s | START_LONG, MIC_ON +1 s, END_LONG +5 s, observe +15 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:41:03.115 [proto] connected voice_enabled=True
+07:41:03.115 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST START_LONG
+07:41:04.116 [call] ctrl -> MIC_ON
+07:41:04.813 [proto] EXTERNAL voice_begin session_id=1
+07:41:04.814 [proto] accepted, NO payload (combo shape)
+07:41:08.121 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST END_LONG
+07:41:23.126 [call] ctrl -> MIC_OFF
+07:41:23.728 [proto] disconnected
+07:41:27.133 --- CELL P03 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:41:28.915 === CELL P04 [protocol] VOICE_ASSIST hold 10 s | START_LONG, MIC_ON +1 s, END_LONG +10 s, observe +15 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:41:30.789 [proto] connected voice_enabled=True
+07:41:30.789 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST START_LONG
+07:41:31.790 [call] ctrl -> MIC_ON
+07:41:32.353 [proto] EXTERNAL voice_begin session_id=1
+07:41:32.353 [proto] accepted, NO payload (combo shape)
+07:41:40.795 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST END_LONG
+07:41:55.800 [call] ctrl -> MIC_OFF
+07:41:56.402 [proto] disconnected
+07:42:00.456 --- CELL P04 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:42:02.301 === CELL P05 [protocol] VOICE_ASSIST hold 35 s | START_LONG, MIC_ON +1 s, END_LONG +35 s, observe +13 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:42:04.305 [proto] connected voice_enabled=True
+07:42:04.305 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST START_LONG
+07:42:05.307 [call] ctrl -> MIC_ON
+07:42:06.152 [proto] EXTERNAL voice_begin session_id=1
+07:42:06.152 [proto] accepted, NO payload (combo shape)
+07:42:39.309 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST END_LONG
+07:42:52.312 [call] ctrl -> MIC_OFF
+07:42:52.914 [proto] disconnected
+07:42:57.802 --- CELL P05 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:43:00.013 === CELL P06 [protocol] VOICE_ASSIST double-press | SHORT, +300 ms, SHORT; MIC_ON, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:43:02.022 [proto] connected voice_enabled=True
+07:43:02.022 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:43:02.323 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:43:03.025 [call] ctrl -> MIC_ON
+07:43:03.704 [proto] EXTERNAL voice_begin session_id=1
+07:43:03.704 [proto] accepted, NO payload (combo shape)
+07:43:21.027 [call] ctrl -> MIC_OFF
+07:43:21.629 [proto] disconnected
+07:43:25.479 --- CELL P06 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:43:27.275 === CELL P07 [protocol] VOICE_ASSIST+DPAD_CENTER | chord START_LONG both 0.8 s, END_LONG both | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:43:29.185 [proto] connected voice_enabled=True
+07:43:29.185 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST START_LONG
+07:43:29.185 [proto] KEY_INJECT KEYCODE_DPAD_CENTER START_LONG
+07:43:29.987 [proto] KEY_INJECT KEYCODE_DPAD_CENTER END_LONG
+07:43:29.987 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST END_LONG
+07:43:30.688 [call] ctrl -> MIC_ON
+07:43:48.691 [call] ctrl -> MIC_OFF
+07:43:49.305 [proto] disconnected
+07:43:52.891 --- CELL P07 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:43:54.702 === CELL P08 [protocol] VOICE_ASSIST+BACK | chord START_LONG both 0.8 s, END_LONG both | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:43:57.141 [proto] connected voice_enabled=True
+07:43:57.141 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST START_LONG
+07:43:57.141 [proto] KEY_INJECT KEYCODE_BACK START_LONG
+07:43:57.942 [proto] KEY_INJECT KEYCODE_BACK END_LONG
+07:43:57.943 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST END_LONG
+07:43:58.645 [call] ctrl -> MIC_ON
+07:44:16.648 [call] ctrl -> MIC_OFF
+07:44:17.250 [proto] disconnected
+07:44:21.274 --- CELL P08 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:44:23.108 === CELL P09 [protocol] VOICE_ASSIST+HOME | chord START_LONG both 0.8 s, END_LONG both | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:44:25.060 [proto] connected voice_enabled=True
+07:44:25.060 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST START_LONG
+07:44:25.060 [proto] KEY_INJECT KEYCODE_HOME START_LONG
+07:44:25.861 [proto] KEY_INJECT KEYCODE_HOME END_LONG
+07:44:25.862 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST END_LONG
+07:44:26.564 [call] ctrl -> MIC_ON
+07:44:44.567 [call] ctrl -> MIC_OFF
+07:44:45.168 [proto] disconnected
+07:44:49.520 --- CELL P09 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:44:51.351 === CELL P10 [protocol] VOICE_ASSIST+VOLUME_UP | mic START_LONG + VolUp SHORT tap + mic END_LONG | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:44:53.463 [proto] connected voice_enabled=True
+07:44:53.912 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST START_LONG
+07:44:54.163 [proto] KEY_INJECT KEYCODE_VOLUME_UP SHORT
+07:44:54.714 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST END_LONG
+07:44:55.416 [call] ctrl -> MIC_ON
+07:45:13.420 [call] ctrl -> MIC_OFF
+07:45:14.021 [proto] disconnected
+07:45:20.697 --- CELL P10 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:45:22.581 === CELL P11 [protocol] VOICE_ASSIST+VOLUME_DOWN | mic START_LONG + VolDown SHORT tap + mic END_LONG | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:45:24.581 [proto] connected voice_enabled=True
+07:45:25.407 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST START_LONG
+07:45:25.658 [proto] KEY_INJECT KEYCODE_VOLUME_DOWN SHORT
+07:45:26.209 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST END_LONG
+07:45:26.911 [call] ctrl -> MIC_ON
+07:45:44.914 [call] ctrl -> MIC_OFF
+07:45:45.515 [proto] disconnected
+07:45:51.920 --- CELL P11 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:45:53.632 === CELL P12 [protocol] VOLUME_UP+VOLUME_DOWN | VolUp SHORT, +250 ms VolDown SHORT (no hold: no auto-repeat) | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:45:56.045 [proto] connected voice_enabled=True
+07:45:57.148 [proto] KEY_INJECT KEYCODE_VOLUME_UP SHORT
+07:45:57.399 [proto] KEY_INJECT KEYCODE_VOLUME_DOWN SHORT
+07:45:57.850 [call] ctrl -> MIC_ON
+07:46:15.855 [call] ctrl -> MIC_OFF
+07:46:16.456 [proto] disconnected
+07:46:20.414 --- CELL P12 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:46:22.212 === CELL P13 [protocol] DPAD_CENTER+BACK | chord START_LONG both 0.8 s, END_LONG both | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:46:24.527 [proto] connected voice_enabled=True
+07:46:24.527 [proto] KEY_INJECT KEYCODE_DPAD_CENTER START_LONG
+07:46:24.528 [proto] KEY_INJECT KEYCODE_BACK START_LONG
+07:46:25.329 [proto] KEY_INJECT KEYCODE_BACK END_LONG
+07:46:25.329 [proto] KEY_INJECT KEYCODE_DPAD_CENTER END_LONG
+07:46:26.031 [call] ctrl -> MIC_ON
+07:46:44.035 [call] ctrl -> MIC_OFF
+07:46:44.636 [proto] disconnected
+07:46:48.570 --- CELL P13 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:46:50.750 === CELL P14 [protocol] HOME+BACK | chord START_LONG both 0.8 s, END_LONG both | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:46:52.733 [proto] connected voice_enabled=True
+07:46:52.733 [proto] KEY_INJECT KEYCODE_HOME START_LONG
+07:46:52.733 [proto] KEY_INJECT KEYCODE_BACK START_LONG
+07:46:53.535 [proto] KEY_INJECT KEYCODE_BACK END_LONG
+07:46:53.535 [proto] KEY_INJECT KEYCODE_HOME END_LONG
+07:46:54.236 [call] ctrl -> MIC_ON
+07:47:12.239 [call] ctrl -> MIC_OFF
+07:47:12.840 [proto] disconnected
+07:47:16.761 --- CELL P14 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:47:18.580 === CELL P15 [protocol] VOICE_ASSIST rapid x10 | 10x SHORT @150 ms; MIC_ON, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:47:20.439 [proto] connected voice_enabled=True
+07:47:20.439 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:47:20.590 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:47:20.741 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:47:20.892 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:47:21.043 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:47:21.194 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:47:21.344 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:47:21.495 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:47:21.646 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:47:21.797 [proto] KEY_INJECT KEYCODE_VOICE_ASSIST SHORT
+07:47:22.649 [call] ctrl -> MIC_ON
+07:47:40.652 [call] ctrl -> MIC_OFF
+07:47:41.254 [proto] disconnected
+07:47:44.952 --- CELL P15 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:47:46.769 === CELL P16 [protocol] volume-ramp (KEY_INJECT) | VolUp/VolDown SHORT x3 @400 ms (6<->7); MIC_ON, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:47:49.228 [proto] connected voice_enabled=True
+07:47:50.191 [proto] KEY_INJECT KEYCODE_VOLUME_UP SHORT
+07:47:50.591 [proto] KEY_INJECT KEYCODE_VOLUME_DOWN SHORT
+07:47:50.992 [proto] KEY_INJECT KEYCODE_VOLUME_UP SHORT
+07:47:51.393 [proto] KEY_INJECT KEYCODE_VOLUME_DOWN SHORT
+07:47:51.795 [proto] KEY_INJECT KEYCODE_VOLUME_UP SHORT
+07:47:52.196 [proto] KEY_INJECT KEYCODE_VOLUME_DOWN SHORT
+07:47:53.297 [call] ctrl -> MIC_ON
+07:48:11.301 [call] ctrl -> MIC_OFF
+07:48:11.914 [proto] disconnected
+07:48:16.263 --- CELL P16 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:48:17.977 === CELL A00-RAMP [adb] VOLUME_UP/VOLUME_DOWN x3 (adb keyevents) | oscillate 6<->7 @400 ms; MIC_ON, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:48:19.227 [adb] input keyevent 24 -> rc=0 
+07:48:19.990 [adb] input keyevent 25 -> rc=0 
+07:48:20.936 [adb] input keyevent 24 -> rc=0 
+07:48:21.895 [adb] input keyevent 25 -> rc=0 
+07:48:22.856 [adb] input keyevent 24 -> rc=0 
+07:48:23.716 [adb] input keyevent 25 -> rc=0 
+07:48:24.817 [call] ctrl -> MIC_ON
+07:48:42.817 [call] ctrl -> MIC_OFF
+07:48:46.730 --- CELL A00-RAMP done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:48:48.571 === CELL A01 [adb] VOICE_ASSIST(231) single | input keyevent 231; MIC_ON, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 11]}
+07:48:49.089 [adb] input keyevent 231 -> rc=0 
+07:48:49.790 [call] ctrl -> MIC_ON
+07:49:07.793 [call] ctrl -> MIC_OFF
+07:49:11.696 --- CELL A01 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:49:13.473 === CELL A02 [adb] ASSIST(219) single | input keyevent 219; MIC_ON, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 12]}
+07:49:14.226 [adb] input keyevent 219 -> rc=0 
+07:49:14.926 [call] ctrl -> MIC_ON
+07:49:32.927 [call] ctrl -> MIC_OFF
+07:49:36.962 --- CELL A02 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:49:38.684 === CELL A03 [adb] VOICE_ASSIST(231) long-press | input keyevent --longpress 231 (framework long-press timeout, not a timed hold); MIC_ON, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 13]}
+07:49:39.731 [adb] input keyevent 231 --longpress -> rc=0 
+07:49:40.431 [call] ctrl -> MIC_ON
+07:49:58.431 [call] ctrl -> MIC_OFF
+07:50:02.453 --- CELL A03 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:50:04.294 === CELL A04 [adb] VOICE_ASSIST(231) double | 231, +300 ms, 231; MIC_ON, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 14]}
+07:50:04.842 [adb] input keyevent 231 -> rc=0 
+07:50:05.615 [adb] input keyevent 231 -> rc=0 
+07:50:06.315 [call] ctrl -> MIC_ON
+07:50:24.316 [call] ctrl -> MIC_OFF
+07:50:30.691 --- CELL A04 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:50:32.537 === CELL A05 [adb] VOICE_ASSIST+DPAD_CENTER | input keyevent 231 23 (sequential dispatch) | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 16]}
+07:50:33.082 [adb] input keyevent 231 23 -> rc=0 
+07:50:33.782 [call] ctrl -> MIC_ON
+07:50:51.782 [call] ctrl -> MIC_OFF
+07:50:56.326 --- CELL A05 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:50:58.151 === CELL A06 [adb] VOICE_ASSIST+BACK | input keyevent 231 4 (sequential dispatch) | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 16]}
+07:50:58.875 [adb] input keyevent 231 4 -> rc=0 
+07:50:59.576 [call] ctrl -> MIC_ON
+07:51:17.576 [call] ctrl -> MIC_OFF
+07:51:22.293 --- CELL A06 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:51:24.034 === CELL A07 [adb] VOICE_ASSIST+HOME | input keyevent 231 3 (sequential dispatch) | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 17]}
+07:51:24.697 [adb] input keyevent 231 3 -> rc=0 
+07:51:25.397 [call] ctrl -> MIC_ON
+07:51:43.397 [call] ctrl -> MIC_OFF
+07:51:47.912 --- CELL A07 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:51:50.156 === CELL A08 [adb] VOICE_ASSIST+VOLUME_UP | input keyevent 231 24 (sequential); restore after | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 18]}
+07:51:51.719 [adb] input keyevent 231 24 -> rc=0 
+07:51:52.420 [call] ctrl -> MIC_ON
+07:52:10.420 [call] ctrl -> MIC_OFF
+07:52:16.979 --- CELL A08 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:52:18.704 === CELL A09 [adb] VOICE_ASSIST+VOLUME_DOWN | input keyevent 231 25 (sequential); restore after | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 19]}
+07:52:19.457 [adb] input keyevent 231 25 -> rc=0 
+07:52:20.158 [call] ctrl -> MIC_ON
+07:52:38.158 [call] ctrl -> MIC_OFF
+07:52:44.670 --- CELL A09 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:52:46.429 === CELL A10 [adb] VOLUME_UP+VOLUME_DOWN | input keyevent 24 25 (sequential) | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 20]}
+07:52:47.703 [adb] input keyevent 24 25 -> rc=0 
+07:52:48.403 [call] ctrl -> MIC_ON
+07:53:06.403 [call] ctrl -> MIC_OFF
+07:53:10.417 --- CELL A10 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:53:12.450 === CELL A11 [adb] DPAD_CENTER+BACK | input keyevent 23 4 (sequential) | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 20]}
+07:53:13.287 [adb] input keyevent 23 4 -> rc=0 
+07:53:13.987 [call] ctrl -> MIC_ON
+07:53:31.988 [call] ctrl -> MIC_OFF
+07:53:35.710 --- CELL A11 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:53:37.748 === CELL A12 [adb] HOME+BACK | input keyevent 3 4 (sequential) | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 20]}
+07:53:38.458 [adb] input keyevent 3 4 -> rc=0 
+07:53:39.158 [call] ctrl -> MIC_ON
+07:53:57.159 [call] ctrl -> MIC_OFF
+07:54:00.925 --- CELL A12 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:54:02.789 === CELL A13 [adb] VOICE_ASSIST(231) rapid x10 | 10x input keyevent 231 (per-call dispatch latency applies); MIC_ON, observe 18 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 20]}
+07:54:03.565 [adb] input keyevent 231 -> rc=0 
+07:54:04.206 [adb] input keyevent 231 -> rc=0 
+07:54:05.083 [adb] input keyevent 231 -> rc=0 
+07:54:05.657 [adb] input keyevent 231 -> rc=0 
+07:54:06.561 [adb] input keyevent 231 -> rc=0 
+07:54:07.206 [adb] input keyevent 231 -> rc=0 
+07:54:07.914 [adb] input keyevent 231 -> rc=0 
+07:54:08.544 [adb] input keyevent 231 -> rc=0 
+07:54:09.600 [adb] input keyevent 231 -> rc=0 
+07:54:10.469 [adb] input keyevent 231 -> rc=0 
+07:54:11.320 [call] ctrl -> MIC_ON
+07:54:29.320 [call] ctrl -> MIC_OFF
+07:54:34.174 --- CELL A13 done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:54:36.526 === CELL P17-CONTROL [protocol] DPAD_RIGHT (RE-1 arm) + pattern payload | closing control, stream pattern 15 s | vol=6 dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 30]}
+07:54:38.833 [proto] connected voice_enabled=True
+07:54:38.833 [proto] KEY_INJECT KEYCODE_DPAD_RIGHT SHORT
+07:54:39.535 [call] ctrl -> MIC_ON
+07:54:40.251 [proto] EXTERNAL voice_begin session_id=1
+07:54:40.252 [proto] accepted + streaming pattern (control)
+07:54:56.667 [proto] stream loop ended: ConnectionClosed('Connection has been lost')
+07:54:59.539 [call] ctrl -> MIC_OFF
+07:55:00.139 [proto] disconnected
+07:55:04.221 --- CELL P17-CONTROL done: gate=False peak=None reg=False focus=[] ble_sess=0 mic_open_delta=[0, 0, 0] frames_delta=[0, 0] vol=6->6
+07:55:04.223 [call] ctrl -> MIC_OFF
+07:55:04.823 [call] closed (phone_end)
+07:55:06.825 [logcat] capture stopped
+07:55:10.254 post: vol=6 resumed=tv.afnon.home/.MainActivity dump={'ble_line': 'TCL_RC902V_A1 (70:FD:88:83:EE:92): READY, Capability: v1.0, codecs: 10, frame size: 128, HTT (DLE), Assistant: 0, Mic Open: 14/15:14, Frames received: 965/965', 'mic_open': [14, 15, 14], 'frames': [965, 965], 'streams': [8, 30]}
+07:55:10.258 === COMBO SWEEP done: 33 cells -> /home/hatch/workspace/tv-intercom/proto/harness/combo-sweep/results.json
