@@ -1,0 +1,35 @@
+23:50:00.758 [proto] connecting...
+23:50:02.443 [proto] connected is_on=True voice_enabled=True device={'manufacturer': 'TCL', 'model': 'Smart TV', 'sw_version': '7.1.1035172387'}
+23:50:03.031 [call] audio auth OK
+23:50:03.034 [call] ctrl -> SPEC_BASE
+23:50:03.034 [call] waiting for arm event before MIC_ON
+23:50:03.630 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+23:50:03.894 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+23:50:04.445 [proto] KEY_INJECT DPAD_RIGHT sent (arming the 15 s lease)
+23:50:04.446 [call] ctrl -> MIC_ON
+23:50:04.446 [call] MIC_ON sent; window 150.0s
+23:50:04.849 [call] ctrl <- STATE spk=off mic=on gate=closed out=spk routed=none
+23:50:04.983 [proto] EXTERNAL voice_begin session_id=1 (bridge-initiated)
+23:50:04.984 [proto] accepted external session 1; streaming pattern
+23:50:05.114 [call] ctrl <- STATE spk=off mic=on gate=closed out=spk routed=none
+23:50:05.734 [call] ctrl <- GATE_OPEN latency=884
+23:50:06.021 [call] ctrl <- STATE spk=off mic=on gate=open out=spk routed=none
+23:50:14.447 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:50:24.449 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:50:34.451 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:50:44.453 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:50:54.454 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:51:04.455 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:51:14.457 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:51:24.458 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:51:34.459 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:51:44.460 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:51:54.461 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:52:04.462 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:52:14.463 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:52:24.464 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:52:34.446 [call] ctrl -> MIC_OFF
+23:52:34.466 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:52:34.970 [call] sockets closed (phone_end)
+23:52:36.309 [proto] disconnected
+SUMMARY {"mode": "re1", "key_to_micon_s": 0.001, "micon_to_voice_begin_s": 0.537, "micon_to_gate_open_s": -0.816, "gate_open_seen": true, "gate_closed_after_open_s": 1.219, "voice_begin_seen": true, "voice_end_seen": false, "phase_results": {}, "errors": []}
