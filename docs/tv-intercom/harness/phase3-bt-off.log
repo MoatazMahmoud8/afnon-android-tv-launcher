@@ -1,0 +1,22 @@
+00:03:43.925 [proto] connecting...
+00:03:45.473 [proto] connected is_on=True voice_enabled=True device={'manufacturer': 'TCL', 'model': 'Smart TV', 'sw_version': '7.1.1035172387'}
+00:03:46.140 [call] audio auth OK
+00:03:46.141 [call] ctrl -> SPEC_BASE
+00:03:46.141 [call] waiting for arm event before MIC_ON
+00:03:46.725 [call] ctrl <- STATE spk=off mic=off gate=closed out=spk routed=none
+00:03:46.990 [call] ctrl <- STATE spk=off mic=off gate=closed out=spk routed=none
+00:03:47.476 [proto] RE-5: no key inject; releasing MIC_ON
+00:03:47.477 [call] ctrl -> MIC_ON
+00:03:47.477 [call] MIC_ON sent; window 30.0s
+00:03:47.787 [call] ctrl <- STATE spk=off mic=on gate=closed out=spk routed=none
+00:03:47.892 [proto] EXTERNAL voice_begin session_id=1 (bridge-initiated)
+00:03:47.892 [proto] accepted external session 1; streaming pattern
+00:03:48.050 [call] ctrl <- STATE spk=off mic=on gate=closed out=spk routed=none
+00:03:48.705 [call] ctrl <- GATE_OPEN latency=872
+00:03:48.982 [call] ctrl <- STATE spk=off mic=on gate=open out=spk routed=none
+00:04:04.320 [proto] stream loop ended: ConnectionClosed('Connection has been lost')
+00:04:17.478 [call] ctrl -> MIC_OFF
+00:04:17.978 [call] audio drain: 927740 bytes received from TV
+00:04:17.978 [call] sockets closed (phone_end)
+00:04:19.040 [proto] disconnected
+SUMMARY {"mode": "re5", "key_to_micon_s": null, "micon_to_voice_begin_s": 0.415, "micon_to_gate_open_s": 1.228, "gate_open_seen": true, "gate_closed_after_open_s": null, "voice_begin_seen": true, "voice_end_seen": false, "phase_results": {}, "errors": []}
