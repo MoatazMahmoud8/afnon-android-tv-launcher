@@ -1,0 +1,25 @@
+23:54:53.908 [proto] connecting...
+23:54:55.751 [proto] connected is_on=True voice_enabled=True device={'manufacturer': 'TCL', 'model': 'Smart TV', 'sw_version': '7.1.1035172387'}
+23:54:56.348 [call] audio auth OK
+23:54:56.349 [call] ctrl -> SPEC_BASE
+23:54:56.349 [call] waiting for arm event before MIC_ON
+23:54:56.954 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+23:54:57.218 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+23:54:57.755 [proto] KEY_INJECT DPAD_RIGHT sent (arming the 15 s lease)
+23:54:57.756 [call] ctrl -> MIC_ON
+23:54:57.756 [call] MIC_ON sent; window 45.0s
+23:54:58.083 [call] ctrl <- STATE spk=off mic=on gate=closed out=spk routed=none
+23:54:58.208 [proto] EXTERNAL voice_begin session_id=1 (bridge-initiated)
+23:54:58.208 [proto] accepted external session 1; streaming pattern
+23:54:58.413 [call] ctrl <- STATE spk=off mic=on gate=closed out=spk routed=none
+23:54:58.982 [call] ctrl <- GATE_OPEN latency=879
+23:54:59.264 [call] ctrl <- STATE spk=off mic=on gate=open out=spk routed=none
+23:55:07.757 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:55:17.759 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:55:27.760 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:55:37.762 [proto] heartbeat KEY_INJECT DPAD_RIGHT
+23:55:42.756 [call] ctrl -> MIC_OFF
+23:55:43.256 [call] audio drain: 1417340 bytes received from TV
+23:55:43.257 [call] sockets closed (phone_end)
+23:55:44.363 [proto] disconnected
+SUMMARY {"mode": "re1", "key_to_micon_s": 0.0, "micon_to_voice_begin_s": 0.452, "micon_to_gate_open_s": -0.802, "gate_open_seen": true, "gate_closed_after_open_s": 1.129, "voice_begin_seen": true, "voice_end_seen": false, "phase_results": {}, "errors": []}
