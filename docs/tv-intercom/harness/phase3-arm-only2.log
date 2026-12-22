@@ -1,0 +1,13 @@
+00:01:22.781 [arm] connecting...
+00:01:24.593 [arm] connected voice_enabled=True
+00:01:24.594 [arm] KEY_INJECT #1
+00:01:32.082 [arm] EXTERNAL voice_begin session_id=1 (bridge-initiated)
+00:01:32.083 [arm] accepted session 1; streaming pattern
+00:01:34.596 [arm] KEY_INJECT #2
+00:01:44.597 [arm] KEY_INJECT #3
+00:01:54.598 [arm] KEY_INJECT #4
+00:02:04.600 [arm] KEY_INJECT #5
+00:02:14.602 [arm] KEY_INJECT #6
+00:02:24.603 [arm] KEY_INJECT #7
+00:02:34.604 [arm] KEY_INJECT #8
+00:02:45.607 [arm] disconnected after 8 injects
