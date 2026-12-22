@@ -1,0 +1,32 @@
+00:40:07.845 [proto] connecting...
+00:40:09.511 [proto] connected voice_enabled=True
+00:40:10.103 [call] audio auth OK
+00:40:10.104 [call] ctrl -> SPEC_BASE
+00:40:10.104 [call] ctrl -> SETVOL 3
+00:40:10.104 [call] ctrl -> OUT_SPK
+00:40:10.104 [call] ctrl -> SPK_ON
+00:40:10.104 [call] waiting for arm event before MIC_ON
+00:40:10.707 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:40:10.969 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:40:10.970 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:40:10.970 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:40:10.970 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:40:10.970 [call] ctrl <- STATE spk=off mic=off gate=open out=spk routed=none
+00:40:10.970 [call] ctrl <- STATE spk=on mic=off gate=open out=spk routed=Smart_TV/2
+00:40:11.517 [proto] KEY_INJECT DPAD_RIGHT (arm)
+00:40:11.517 [call] ctrl -> MIC_ON
+00:40:11.517 [call] MIC_ON sent; hold 120.0s, tone at +10000.0s for 0.0s
+00:40:11.839 [call] ctrl <- STATE spk=on mic=on gate=closed out=spk routed=Smart_TV/2
+00:40:12.160 [call] ctrl <- STATE spk=on mic=on gate=closed out=spk routed=Smart_TV/2
+00:40:13.844 [call] ctrl <- STATE spk=on mic=on gate=closed out=spk routed=Smart_TV/2
+00:40:19.250 [call] ctrl <- STATE spk=on mic=on gate=closed out=spk routed=Smart_TV/2
+00:40:21.518 [proto] heartbeat KEY_INJECT
+00:40:31.521 [proto] heartbeat KEY_INJECT
+00:40:41.522 [proto] heartbeat KEY_INJECT
+00:40:51.523 [proto] heartbeat KEY_INJECT
+00:41:01.524 [proto] heartbeat KEY_INJECT
+00:41:10.705 [proto] EXTERNAL voice_begin session_id=1
+00:41:10.706 [proto] accepted session 1; streaming zero
+00:41:11.526 [proto] heartbeat KEY_INJECT
+00:41:21.528 [proto] heartbeat KEY_INJECT
+00:41:31.529 [proto] heartbeat KEY_INJECT
