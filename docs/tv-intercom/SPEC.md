@@ -1530,3 +1530,187 @@ change is needed.
   vectors are the reference for a byte-exact port. Had the protocol
   client lived on the TV instead, the iOS scope would have been the
   call channel only; that placement was not the proven one.
+
+## Roadmap update — parent console promoted, phase order fixed (Mo, 23 Dec 2026, 00:13)
+
+Mo's words, recorded as roadmap decisions:
+
+**Phase order (firm unless Mo reorders):**
+1. Android call product v1.0
+2. iOS phone client (Sahar's iPhone — see the Phase 2 section above)
+3. **Parent console** (promoted — see below)
+4. Video call (see below)
+
+### Parent console — PROMOTED from the "Later" list to a requested feature (Phase 3)
+
+This supersedes the "PARKED" status in the 22 Dec 17:54 later-list
+entry: Mo has opened the topic and promoted the feature. It is built
+in its phase (after the iOS client), not now.
+
+**What Mo wants:**
+- The phone app shows **today's viewing log** from the TV: each
+  watched/played item with the **video title and its duration**, plus
+  a **daily summary** — "what exactly was watched today".
+- Each log item carries **block actions**: block that video, or block
+  the whole channel.
+- Mo's standing content rule behind the per-video option: bad videos
+  ⇒ block the videos only, not the whole channel.
+
+**Feasibility caveat (must be investigated and reported explicitly in
+that phase — not silently dropped):** SmartTube (the family's player)
+was verified on 22 Dec to have **NO per-video block and no keyword
+filter**; channel blocking exists (manual long-press → "Block the
+channel"). Current capability split, on verified evidence:
+- **Log + daily summary: achievable.** The 26 Dec / 19 Jan viewing
+  reviews already read the TV account's watch/search history; titles
+  are available there. (Nuance to settle in-phase: a video's own
+  duration is obtainable; exact watched-duration per item is at best
+  an estimate from history timestamps.)
+- **Block channel: exists, but only as a manual in-SmartTube action
+  today.** Our side maintains the blocklist
+  (`~/workspace/tv-filter/blocklist.md`); whether our app can execute
+  a channel block inside SmartTube programmatically is an open
+  investigation item for that phase.
+- **Block video (per-video): no mechanism exists inside SmartTube**
+  (verified 22 Dec). If the in-phase investigation confirms that,
+  the build report must say so with evidence and put the closest
+  workable alternatives to Mo for his decision — not quietly
+  substitute channel-blocking against his rule.
+
+### Video call — roadmap Phase 4 (Mo, 23 Dec 2026, 00:13)
+
+Mo confirms video calling belongs in the to-do / next-steps list
+(he raised it on 22 Dec): the call becomes a video call — the kids
+see Mo on the TV; if a camera exists at the TV side he sees them too;
+otherwise one-way video with two-way audio. Recorded as a later
+phase, after the audio product and the iOS phone client. **No work
+on it now.**
+
+---
+
+## Press-to-answer — rule change + v0.13 (Mo, 23 Dec 2026, 09:38)
+
+**Rule change (Mo, voice call, 23 Dec 09:38).** Mo relaxed the
+no-press rule for one purpose: the kids MAY press the remote's mic
+button at the start of a call to answer him — his words: «عادي مفيش
+مشكلة… هم عشان يردوا ممكن اقول لهم ان هم يدوسوا على زرار remote»
+("it's fine, no problem… so they can answer, I can tell them to press
+the remote button"). This reopens the remote-mic leg as a
+**push-to-answer** return channel. The no-press rule stands for
+everything else: nobody presses the remote mic button for any other
+purpose, and nothing else about the call UX changes (pairing once,
+one-tap «اتصال بالتلفزيون», call ends only from Mo's phone, TV voice
+always from the TV speakers).
+
+**Design premise.** We never needed the press *event* — the system
+routes it to the Google Assistant (AtvSearchAssistantService); no key
+events reach apps. We need the *audio session* the press starts: while
+the remote's session is live, the AudioBridgeX bridge carries the
+remote's audio, and the TV call app — already listening via source 6 —
+captures it and forwards it to the phone's return leg. That is how
+both historical successes (22 Dec 21:56 and 22:51) happened.
+
+**Mo's objection, answered (23 Dec 09:43).** Mo: «حاولنا امبارح نضغط
+على remote وكان بيفتح ال Google search ما بيفتحش المكالمة» — pressing
+opens Google search, not the call. He is right about what he saw; the
+design does not pretend otherwise:
+
+1. **Capture flows while the Assistant is active — measured.** In the
+   21:56 success, a Katniss Assistant conversation was already live
+   before the call connected (QUERY_RECOGNIZED events from 21:56:43,
+   one interactionId), and our app still captured Mo's voice for the
+   full ~13 s and streamed it to his phone (he heard himself). The
+   Assistant session and the bridge session coexist; the bridge
+   carries the audio to us regardless of what the Assistant UI does.
+2. **What the kids see.** At every Katniss foreground check in that
+   window (21:56:43, :47, :52, 21:57:04) the foreground app was
+   `com.jsm.callproto` — the call app stayed on screen while the
+   Assistant conversation ran. But a fresh press CAN launch Google's
+   voice plate over the screen (VoicePlateActivity started at
+   21:57:04 in the same session; photographed over a test app in
+   attempt 6 on 22 Dec). So sometimes Google's listening UI appears
+   briefly; the call screen returns on its own (the app re-foregrounds
+   itself during calls — and v0.13 deliberately does not fight the
+   plate while an answer session is live, so it never interrupts a
+   kid mid-answer). A second press during the answer ended the stream
+   ~1 s later in the 21:57 observation — one press to answer, no
+   second press while talking.
+3. **Foreground state.** The posture that matters is the TV app's
+   microphone-type foreground *service* holding the source-6 recorder
+   (that is how every capture in this project ran), not which
+   activity is visible. The Realtek foreground-mediated assist chain
+   (button → Home → ACTION_ASSIST) governs whether *Katniss* gets
+   audio; our bridge path does not consume Katniss's audio, so the
+   call screen being in front does not block the answer path — the
+   21:56 capture ran with our app in front the whole time.
+4. **Reducing the intrusion — what is in our control.** We never
+   summon the Assistant ourselves; the plate is the remote button's
+   own designed behaviour. In our control: the on-screen prompt tells
+   the kids what will happen («دوسوا زرار المايك واتكلموا في
+   الريموت»); the app never re-foregrounds over the plate while an
+   answer is live; the call screen restores itself when the session
+   ends. Anything stronger (disabling/replacing the Assistant,
+   intercepting the key) would break voice search for normal use —
+   out of bounds, and unnecessary: the plate is transient and the
+   audio path does not depend on it.
+
+**Session behaviour (from code + measured evidence).** The press
+(ctl byte 8) sets the remote service's 15-second active-device lease;
+the bridge engages only on a *fresh* source-6 config-add landing
+while the lease is live — there is no retro-join to an already-running
+recorder (proven twice: attempt 10; the 22:28 session). So the TV app
+**cycles its recorder** during answer-wait (fresh MIC_ON every ~7 s),
+guaranteeing a config-add within ≤7 s of any press. Once started, a
+session is **not** hold-to-talk: success #2 streamed exactly
+30.000 s with no button held — ~30 s is the remote firmware's
+per-session cap. A fresh press + a fresh config-add starts a new
+session (re-press works; cycling makes it automatic). When a session
+ends mid-call, the phone hears silence (the recorder falls back to
+the fenced built-in input = digital zero-fill) and the TV screen
+returns to the press prompt. Success #1 ended at ~13 s for an
+unrecorded reason (possibly release/second press — the physical test
+will show it).
+
+**v0.13 build.** TV app: answer-wait recorder cycling; gate-close
+detection (≈2 s of the exact closed signature after an open) logging
+the answer-session end; on-screen states — «دوسوا زرار المايك في
+الريموت واتكلموا» while waiting, «المايك مفتوح — اتكلموا» while a
+remote session is live; re-foreground suppressed while an answer is
+live; `answer=waiting|live|off` added to the STATE line. The 8901
+room-mic endpoint stays as the alternative return leg (cycling is
+suppressed while an endpoint is connected — its bytes are the return
+leg then). Phone app: dual-address connect (below).
+
+**Phone dual-address fix (Mo, 23 Dec 09:41).** The phone app had no
+IP field after pairing and dialled only the pairing-time LAN address
+(192.168.86.187), so a call from outside the home Wi-Fi failed even
+though the TV answers on all call ports via Tailscale
+(100.85.163.84). From v0.13 the phone app tries the LAN address
+first (short timeout), then the Tailscale address — automatically,
+no IP typing anywhere; the mic app gets the same dual-try.
+
+**Results (23 Dec, later run).** Bench tests T3–T6 all PASS on the
+installed v0.13 build (evidence: `proto/pta-test/`; full record:
+PRESS-TO-ANSWER-REPORT.md). T3: plain-call regression — 440 Hz
+uplink PLAY peak=9000 on the speakers for the full call, STATE
+carries `answer=waiting`, volume 6→7 in call and restored to 6. T4:
+8901 endpoint regression — STREAM_ON/OFF exactly at the listen
+window, ROOM peak=9000, phone-side 660 Hz analysis OVERALL PASS.
+T5 (phone dual-address): dead first candidate (10.255.255.1) timed
+out at 2500 ms and the app connected via LAN, authenticated, saved
+the winner at pairing, and put the control channel on the winning
+address (T5a); with the saved address seeded dead in paired mode the
+app connected via LAN immediately — a stale saved address can no
+longer block a call (T5b). T6 (mic dual-address): dead seed →
+LAN fallback with winner saved (T6a); Tailscale seed → first-try
+connect on 100.85.163.84, with the TV logging the endpoint's source
+address as /100.85.163.84 (T6b). The simulated-session verification
+(T1/T2) did NOT run: creating the stand-in harness was refused by
+the safety system and that route is closed — the v0.13 answer chain
+therefore stands on the prior measured mechanics (two historical
+successes; Campaign-2's 11 software-armed opens), not on a fresh
+end-to-end proof. The decisive remaining test is unchanged: one
+physical-press family test (real press during a live call — bridge
+engagement, voice-plate behaviour, ~30 s session shape, re-press,
+MIC_OFF effect), on Mo's schedule. TV left clean: SmartTube in
+front, volume 6, no test lock, stand-in apps uninstalled.
