@@ -177,6 +177,7 @@ public class KahfActivity extends Screen {
             .build();
         if (am != null) {
             am.requestAudioFocus(focus);
+            pausePlaying(am);
             forceVolume(am);
         }
         MediaPlayer mp = new MediaPlayer();
@@ -231,6 +232,18 @@ public class KahfActivity extends Screen {
         focus = null;
         if (am != null) restoreAfter(am);
         updatePlayLabel();
+    }
+
+    /**
+     * The explicit pause, as on the call screen (build-16, defect 95): the transient focus request
+     * only pauses a player that listens for its loss; a session-owning player is told directly
+     * here, and CallRestore's play puts it back when the surah's screen closes. A player with
+     * neither a session nor a listener (Smarters Player Lite) cannot be paused by an app at all.
+     */
+    private void pausePlaying(AudioManager am) {
+        if (!am.isMusicActive()) return;
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE));
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE));
     }
 
     /** The alarm's gentle volume, whatever the TV was at; how it was is remembered for {@link #restoreAfter}. */

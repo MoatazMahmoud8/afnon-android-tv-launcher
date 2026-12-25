@@ -309,12 +309,14 @@ public class NowActivity extends Screen {
         tick.removeCallbacks(adhanRetry);
         stopAdhan();
         AudioManager am = getSystemService(AudioManager.class);
-        // Takes the sound from the video underneath, which pauses or ducks until the call is closed.
+        // Takes the sound from the video underneath: the focus request pauses a player that listens
+        // for its loss, and pausePlaying tells a session-owning player directly (build-16, defect 95).
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
             .build();
         if (am != null) {
             am.requestAudioFocus(focus);
+            pausePlaying(am);
             unmuteForAdhan(am);
         }
         player = Adhans.play(this, Prefs.voice(this, prayer == PrayerDay.FAJR));
@@ -356,6 +358,20 @@ public class NowActivity extends Screen {
         focus = null;
         if (am != null) restoreAfterAdhan(am);
         updatePlayLabel();
+    }
+
+    /**
+     * The explicit pause (build-16, defect 95): taking transient focus only *asks* — a player pauses
+     * if it listens for the loss, as SmartTube does. A player that owns a media session but does not
+     * listen is told directly here; the matching play is CallRestore's, sent when the call closes.
+     * A player with neither a session nor a listener (Smarters Player Lite, 25 Dec 2026) cannot be
+     * paused by anything an app may send — it plays on under the call, and no code here pretends
+     * otherwise. Sent only while something is actually playing.
+     */
+    private void pausePlaying(AudioManager am) {
+        if (!am.isMusicActive()) return;
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE));
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE));
     }
 
     /** Muted or at 0: unmute and set {@link #MUTED_VOLUME}, remembering how it was. Otherwise leave the volume alone. */
