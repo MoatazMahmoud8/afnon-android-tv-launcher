@@ -32,7 +32,7 @@ import java.util.Locale;
 final class Weather {
     private Weather() {}
 
-    private static final long CACHE_MS = 3 * 3_600_000L;
+    private static final long CACHE_MS = 30 * 60_000L;
     /**
      * An hour counts as rainy when its chance of rain reaches this. Open-Meteo's hourly
      * precipitation_probability is the chance of at least 0.1 mm in that hour, so 50 is "more likely than
